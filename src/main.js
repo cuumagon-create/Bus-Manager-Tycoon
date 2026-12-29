@@ -667,6 +667,19 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
    }
    const arch=new THREE.Mesh(new THREE.TorusGeometry(.52,.055,8,24,Math.PI),lower);
    arch.rotation.z=Math.PI;arch.position.set(x,.55,side*1.205);g.add(arch);
+   // Thin stainless wheel-arch lip and evenly spaced fixing points.
+   const archLip=new THREE.Mesh(new THREE.TorusGeometry(.565,.018,6,32,Math.PI),chrome);
+   archLip.rotation.z=Math.PI;archLip.position.set(x,.55,side*1.222);g.add(archLip);
+   for(let bolt=0;bolt<=8;bolt++){
+    const a=Math.PI+(Math.PI*bolt/8);
+    const rivet=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),chrome);
+    rivet.position.set(x+Math.cos(a)*.565,.55+Math.sin(a)*.565,side*1.232);g.add(rivet);
+   }
+   // Flexible rear-edge mud flap with a reflective safety strip.
+   const flap=box(g,.13,.48,.42,rubber,x-.54,.31,side*1.16);
+   flap.rotation.z=-.045;
+   box(g,.025,.075,.34,mat(0xd6ad62,.25,.42),x-.55,.14,side*1.18);
+   box(g,.055,.075,.16,chrome,x-.53,.57,side*1.19);
   }
  }
  // Roof fairings, detailed HVAC pods, condenser grilles and antenna.
