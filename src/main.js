@@ -230,8 +230,10 @@ const joystickKnob=document.querySelector('#driveJoystickKnob');
 let joystickPointer=null, joystickSteer=0;
 const driveKeys=new Set();
 function moveJoystick(e){
- const rect=joystick.getBoundingClientRect(), center=rect.left+rect.width/2;
- const radius=Math.max(1,(Math.min(rect.width,112)-48)/2);
+ const ring=joystick.querySelector('.joystick-ring');
+ const rect=ring.getBoundingClientRect(), knobRect=joystickKnob.getBoundingClientRect();
+ const center=rect.left+rect.width/2;
+ const radius=Math.max(1,(Math.min(rect.width,rect.height)-knobRect.width)/2);
  const dx=THREE.MathUtils.clamp(e.clientX-center,-radius,radius);
  joystickSteer=dx/radius;
  driveState.steer=joystickSteer;
@@ -249,14 +251,14 @@ document.querySelectorAll('[data-drive]').forEach(button=>{
  button.addEventListener('pointerdown',start);
  button.addEventListener('pointerup',stop);
  button.addEventListener('pointercancel',stop);
- button.addEventListener('pointerleave',stop);
+ button.addEventListener('lostpointercapture',stop);
 });
 window.addEventListener('keydown',e=>{
  if(!driveState.active)return;
  const k=e.key.length===1?e.key.toLowerCase():e.key;
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d',' '].includes(k))e.preventDefault();
- if(k==='ArrowUp'||k==='w')driveState.forward=true;
- if(k==='ArrowDown'||k==='s')driveState.brake=true;
+ if((k==='ArrowUp'||k==='w')&&!e.repeat)driveState.forward=true;
+ if((k==='ArrowDown'||k==='s')&&!e.repeat)driveState.brake=true;
  if(k==='ArrowLeft'||k==='a'||k==='ArrowRight'||k==='d')driveKeys.add(k);
  if(!joystickPointer)driveState.steer=(driveKeys.has('ArrowLeft')||driveKeys.has('a')?-1:0)+(driveKeys.has('ArrowRight')||driveKeys.has('d')?1:0);
 });
@@ -266,6 +268,12 @@ window.addEventListener('keyup',e=>{
  if(k==='ArrowDown'||k==='s')driveState.brake=false;
  driveKeys.delete(k);
  if(!joystickPointer)driveState.steer=(driveKeys.has('ArrowLeft')||driveKeys.has('a')?-1:0)+(driveKeys.has('ArrowRight')||driveKeys.has('d')?1:0);
+});
+// Prevent stuck throttle or steering when Safari interrupts a touch or keyboard session.
+window.addEventListener('blur',()=>{
+ driveState.forward=false;driveState.brake=false;driveState.handbrake=false;
+ driveState.steer=0;driveKeys.clear();joystickPointer=null;joystickSteer=0;
+ joystickKnob.style.transform='translate(0px, 0px)';
 });
 // A second coach parked in the far bay adds scale and life to the terminal.
 const distantBus=createCoach({paint:0x263e39,accent:0xc7d7cb,position:[-12,.02,-7],scale:.67});
@@ -284,13 +292,13 @@ function animate(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  if(driveState.active){
   // Brake input takes priority over throttle; acceleration and braking have distinct rates.
-  const targetSpeed=(driveState.handbrake||driveState.brake)?0:(driveState.forward?12:0);
-  const rate=targetSpeed>driveState.speed?3.2:(driveState.handbrake?18:(driveState.brake?10:2.0));
+  const targetSpeed=(driveState.handbrake||driveState.brake)?0:(driveState.forward?22:0);
+  const rate=targetSpeed>driveState.speed?2.8:(driveState.handbrake?16:(driveState.brake?8:1.35));
   const speedStep=rate*dt;
   driveState.speed+=THREE.MathUtils.clamp(targetSpeed-driveState.speed,-speedStep,speedStep);
   if(Math.abs(driveState.speed)>.12){
    const steer=driveState.steer;
-   bus.rotation.y-=steer*dt*.72*Math.min(1,Math.abs(driveState.speed)/4);
+   bus.rotation.y-=steer*dt*.58*Math.min(1,Math.abs(driveState.speed)/6);
    const forward=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y);
    bus.position.addScaledVector(forward,driveState.speed*dt);
    bus.position.x=THREE.MathUtils.clamp(bus.position.x,-19,19);
@@ -298,7 +306,8 @@ function animate(){
   }
   driveSpeed.textContent=String(Math.round(Math.abs(driveState.speed)*3.6));
   const target=bus.position.clone().add(new THREE.Vector3(0,1.4,0));
-  const followDelta=target.clone().sub(controls.target).multiplyScalar(.12);
+  const followBlend=1-Math.exp(-8*dt);
+  const followDelta=target.clone().sub(controls.target).multiplyScalar(followBlend);
   controls.target.add(followDelta);
   camera.position.add(followDelta);
  }
