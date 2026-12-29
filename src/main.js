@@ -484,6 +484,44 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  box(g,.34,.18,.43,seatFabric,2.53,2.02,-.43);
  box(g,.43,.12,.52,seatFabric,2.82,1.35,-.43);
  for(const z of [-.72,-.14])box(g,.28,.055,.055,seatPiping,2.65,1.78,z);
+ // Driver avatar: a seated Indonesian coach captain visible through the windscreen.
+ // Separate torso, neck, head, uniform, arms and hands give the cockpit human scale.
+ const uniformMat=mat(0x263d36,.04,.78),uniformTrim=mat(0xd6ad62,.28,.48);
+ const driverSkin=mat(0xb98262,0,.84),driverHair=mat(0x171b19,0,.92);
+ const driverTorso=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.36,4,8),uniformMat);
+ driverTorso.position.set(2.72,1.91,-.43);driverTorso.rotation.z=-.08;driverTorso.castShadow=true;g.add(driverTorso);
+ const driverNeck=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.13,10),driverSkin);
+ driverNeck.position.set(2.79,2.22,-.43);g.add(driverNeck);
+ const driverHead=new THREE.Mesh(new THREE.SphereGeometry(.145,16,12),driverSkin);
+ driverHead.scale.set(1.02,1.16,.92);driverHead.position.set(2.82,2.39,-.43);driverHead.castShadow=true;g.add(driverHead);
+ const driverHairCap=new THREE.Mesh(new THREE.SphereGeometry(.15,16,8,0,Math.PI*2,0,Math.PI*.58),driverHair);
+ driverHairCap.position.set(2.82,2.445,-.43);g.add(driverHairCap);
+ // A small ear and nose make the side profile read from the passenger-side camera.
+ const driverEar=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),driverSkin);
+ driverEar.position.set(2.82,2.39,-.575);g.add(driverEar);
+ const driverNose=new THREE.Mesh(new THREE.ConeGeometry(.035,.09,8),driverSkin);
+ driverNose.rotation.z=-Math.PI/2;driverNose.position.set(2.955,2.365,-.43);g.add(driverNose);
+ // Sleeves and forearms connect naturally to the steering wheel at the driver's chest.
+ const addDriverLimb=(start,end,radius,material)=>{
+  const a=new THREE.Vector3(...start),b=new THREE.Vector3(...end),delta=b.clone().sub(a);
+  const limb=new THREE.Mesh(new THREE.CapsuleGeometry(radius,Math.max(.04,delta.length()-radius*2),4,8),material);
+  limb.position.copy(a).add(b).multiplyScalar(.5);
+  limb.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+  limb.castShadow=true;g.add(limb);return limb;
+ };
+ for(const side of [-1,1]){
+  const shoulder=[2.78,2.10,-.43+side*.14];
+  const elbow=[2.98,2.04,-.43+side*.12];
+  const hand=[3.10,2.05,-.43+side*.16];
+  addDriverLimb(shoulder,elbow,.064,uniformMat);
+  addDriverLimb(elbow,hand,.047,driverSkin);
+  const palm=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),driverSkin);
+  palm.position.set(...hand);g.add(palm);
+ }
+ // Uniform collar and shoulder piping add a subtle fleet-driver detail.
+ box(g,.16,.055,.16,uniformTrim,2.79,2.115,-.43);
+ const epaulette=box(g,.18,.035,.11,uniformTrim,2.73,2.12,-.57);
+ epaulette.rotation.z=-.08;
  const gearLever=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.34,10),chrome);
  gearLever.position.set(2.96,1.43,-.08);gearLever.rotation.z=-.22;g.add(gearLever);
  const gearKnob=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),rubber);
