@@ -115,6 +115,74 @@ for(const [x,z] of [[-7,1],[7,1],[-7,-3],[7,-3]]){
  cylinder(scene,.25,.25,.07,mat(0x222927),x,.035,z,12);
 }
 
+// --- 0.10.0: more believable Indonesian PO terminal grounds ---
+const roadLine=mat(0xe6dfc8,0,.8), curbMat=mat(0xb8b7a9,0,.9), darkGlass=mat(0x183239,.42,.2);
+const road=box(scene,58,.1,8,asphalt,0,-.005,15.5);
+for(let x=-27;x<=27;x+=6){
+ box(scene,2.7,.018,.12,roadLine,x,.055,15.5);
+}
+for(let x=-23;x<=23;x+=5){
+ box(scene,2.2,.02,.16,roadLine,x,.065,11.3);
+}
+for(let i=0;i<9;i++){
+ box(scene,.72,.025,3.6,mat(0xf0eee3),-4+i*.9,.075,8.2);
+}
+for(const x of [-28,28]){
+ box(scene,.45,.3,19,curbMat,x,.08,6.5);
+}
+box(scene,58,.22,.48,curbMat,0,.04,19.7);
+box(scene,58,.22,.48,curbMat,0,.04,10.8);
+// Entrance gate and security post.
+const gate=new THREE.Group();scene.add(gate);
+box(gate,2.8,2.2,2.2,cream,14,1.1,5.6);
+box(gate,2.35,1.05,.06,darkGlass,14,1.45,4.47);
+box(gate,3.1,.18,2.5,mat(0x18332d,.25,.4),14,2.28,5.6);
+box(gate,5.6,.16,.2,mat(0xd6ad62,.45,.3),17.3,2.3,5.6);
+cylinder(gate,.09,.09,2.9,mat(0xe9e3d2),17.3,1.45,5.6,12);
+const barrier=box(gate,4.1,.12,.16,mat(0xf2eee2),19.2,1.95,5.6);
+barrier.rotation.z=-.08;
+for(let x=17.5;x<21.2;x+=.55) box(gate,.24,.14,.19,mat(0xd64b35),x,1.96,5.48);
+// Diesel island with two dispensers and protective canopy.
+const fuel=new THREE.Group();scene.add(fuel);
+box(fuel,7,.16,4.4,mat(0x34413a),15,.16,-4.4);
+for(const x of [13.2,16.8]){
+ box(fuel,.72,1.65,.58,mat(0xe5e0d2),x,1.05,-4.4);
+ box(fuel,.58,.42,.08,mat(0x142522),x,1.42,-4.08);
+ box(fuel,.12,.9,.1,mat(0xd6ad62,.3,.4),x+.2,.9,-4.03);
+}
+box(fuel,8,.18,5.1,mat(0x1c332c,.28,.4),15,2.25,-4.4);
+for(const x of [11.5,18.5]) box(fuel,.16,2.2,.16,chrome,x,1.1,-4.4);
+// Workshop facade and service doors.
+const workshop=new THREE.Group();scene.add(workshop);
+box(workshop,8,3.8,5.2,mat(0x7f8b7e),17,1.9,-14.7);
+box(workshop,8.5,.2,5.6,mat(0x243b34,.25,.4),17,3.85,-14.7);
+for(const x of [14.5,17,19.5]){
+ box(workshop,2.1,2.8,.08,mat(0x263b38),x,1.55,-12.05);
+ box(workshop,1.85,.12,.1,mat(0xd6ad62),x,2.88,-11.98);
+ for(let y=.55;y<2.6;y+=.48) box(workshop,1.8,.035,.08,mat(0x60736c),x,y,-11.98);
+}
+// Bus-wash gantry: arch uprights, overhead rail and spray nozzles.
+const wash=new THREE.Group();scene.add(wash);
+for(const x of [-1.8,1.8]){
+ box(wash,.18,3.5,.2,mat(0x8a9a92),x,1.75,-23.5);
+ for(let y=.6;y<3.1;y+=.55) cylinder(wash,.045,.045,.36,mat(0x78a9bd),x,y,-23.38,8);
+}
+box(wash,3.8,.2,.28,mat(0x344d48),0,3.5,-23.5);
+for(let x=-1.4;x<=1.4;x+=.7) cylinder(wash,.045,.045,.42,mat(0x78a9bd),x,3.25,-23.5,8);
+box(wash,4.6,.12,.55,mat(0xd6ad62,.35,.4),0,3.82,-23.5);
+// Destination and facility signs.
+function makeFacilitySign(label,x,z){
+ const c=document.createElement('canvas');c.width=512;c.height=128;
+ const ctx=c.getContext('2d');ctx.fillStyle='#10251f';ctx.fillRect(0,0,512,128);
+ ctx.strokeStyle='#d6ad62';ctx.lineWidth=7;ctx.strokeRect(6,6,500,116);
+ ctx.fillStyle='#f5e9ce';ctx.font='900 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,67);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.1,.78),new THREE.MeshBasicMaterial({map:tex}));
+ sign.position.set(x,3.05,z);scene.add(sign);
+}
+makeFacilitySign('ISI SOLAR',15,-1.75);
+makeFacilitySign('BENGKEL & CUCI BUS',17,-11.95);
+
 // Coach construction: separate body, glazing, trim, mirrors, lights, wheels and roof equipment.
 const COACH_PROFILES={
  'JETBUS 5 SHD':{roof:3.15,shoulder:2.96,windowY:2.55,windowH:.91,windowW:.78,windowStep:.91,frontTilt:.105,doubleDeck:false},
