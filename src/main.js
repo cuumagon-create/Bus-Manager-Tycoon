@@ -73,6 +73,19 @@ const roundedPanel=(parent,w,h,r,material,x,y,z,orientation='side',side=1)=>{
  if(orientation==='back')mesh.rotation.y=-Math.PI/2;
  mesh.castShadow=false;parent.add(mesh);return mesh;
 };
+const curvedSidePanel=(parent,w,h,r,material,x,y,z,side=1)=>{
+ const mesh=roundedPanel(parent,w,h,r,material,x,y,z,'side',side);
+ const positions=mesh.geometry.attributes.position;
+ for(let i=0;i<positions.count;i++){
+  const px=positions.getX(i)/(w*.5),py=positions.getY(i)/(h*.5);
+  // Subtle convex glazing follows the rounded coach side instead of sitting
+  // as a perfectly flat rectangle on top of the body shell.
+  positions.setZ(i,.026*(1-px*px)+.008*(1-py*py));
+ }
+ positions.needsUpdate=true;
+ mesh.geometry.computeVertexNormals();
+ return mesh;
+};
 // Curved, swept coach windscreens: the upper edge sits behind the lower edge,
 // following the characteristic rake of modern Indonesian touring coaches.
 const curvedWindshield=(parent,w,h,material,x,y,z,direction=1)=>{
@@ -277,7 +290,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  const profile=COACH_PROFILES[model]||COACH_PROFILES['JETBUS 5 SHD'];
  const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.set(scale*lengthScale,scale*1.24,scale*1.04);g.userData.model=model;
  if(model==='JETBUS 5 SHD')g.userData.spec=INITIAL_BIG_BUS_AKAP;
- const body=mat(paint,.52,.24), lower=mat(0x202725,.28,.36), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.32,roughness:.105,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.35}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.58,.24);body.envMapIntensity=1.2;trim.envMapIntensity=1.1;
+ const body=mat(paint,.62,.2), lower=mat(0x202725,.28,.36), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.32,roughness:.105,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.35}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.58,.24);body.envMapIntensity=1.2;trim.envMapIntensity=1.1;
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
  // Smooth multi-section coach shell: rounded roof shoulders and tapered front/rear.
  // The ring-based surface removes the flat extruded slab look while staying mobile-friendly.
@@ -391,13 +404,16 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  for(const side of [-1,1]){
   const z=side*1.105;
   for(let x=-3.05;x<=2.45;x+=profile.windowStep){
-   roundedPanel(g,profile.windowW,profile.windowH,.075,glass,x,profile.windowY,z,'side',side);
-   box(g,.045,profile.windowH+.11,.055,chrome,x+profile.windowW/2-.02,profile.windowY,z+side*.025);
+   const windowGasket=mat(0x101a1b,.22,.34);
+   curvedSidePanel(g,profile.windowW+.075,profile.windowH+.075,.09,windowGasket,x,profile.windowY,z,side);
+   curvedSidePanel(g,profile.windowW,profile.windowH,.075,glass,x,profile.windowY,z+side*.006,side);
+   box(g,.045,profile.windowH+.11,.055,chrome,x+profile.windowW/2-.02,profile.windowY,z+side*.035);
   }
   if(profile.doubleDeck){
    for(let x=-3.05;x<=2.45;x+=.91){
-    roundedPanel(g,.78,.62,.07,glass,x,3.52,z,'side',side);
-    box(g,.045,.72,.055,chrome,x+.39,3.52,z+side*.025);
+    curvedSidePanel(g,.855,.695,.085,mat(0x101a1b,.22,.34),x,3.52,z,side);
+    curvedSidePanel(g,.78,.62,.07,glass,x,3.52,z+side*.006,side);
+    box(g,.045,.72,.055,chrome,x+.39,3.52,z+side*.035);
    }
    box(g,6.55,.075,.045,trim,-.02,3.02,side*1.12);
   }
