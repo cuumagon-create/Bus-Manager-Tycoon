@@ -290,7 +290,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  const profile=COACH_PROFILES[model]||COACH_PROFILES['JETBUS 5 SHD'];
  const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.set(scale*lengthScale,scale*1.24,scale*1.04);g.userData.model=model;
  if(model==='JETBUS 5 SHD')g.userData.spec=INITIAL_BIG_BUS_AKAP;
- const body=mat(paint,.62,.2), lower=mat(0x202725,.28,.36), windowGasket=mat(0x101a1b,.22,.34), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.32,roughness:.105,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.35}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.58,.24);body.envMapIntensity=1.2;trim.envMapIntensity=1.1;
+ const body=mat(paint,.62,.2), lower=mat(0x202725,.28,.36), luggageDoorMat=mat(0x303936,.32,.4), luggageInsetMat=mat(0x242c29,.18,.48), windowGasket=mat(0x101a1b,.22,.34), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.32,roughness:.105,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.35}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.58,.24);body.envMapIntensity=1.2;trim.envMapIntensity=1.1;
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
  // Smooth multi-section coach shell: rounded roof shoulders and tapered front/rear.
  // The ring-based surface removes the flat extruded slab look while staying mobile-friendly.
@@ -522,14 +522,26 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   box(g,5.9,.18,.035,trim,-.05,1.42,side*1.19);
   box(g,5.6,.045,.04,chrome,-.1,1.27,side*1.2);
   box(g,6.1,.16,.04,lower,-.05,.83,side*1.19);
-  // Segmented luggage doors, recessed handles and reflective side marker strip.
-  for(const x of [-2.55,-1.15,.25,1.65]){
-   box(g,.018,.38,.028,chrome,x,.99,side*1.218);
-   box(g,.18,.025,.032,lower,x+.12,1.17,side*1.22);
+  // Individually modelled underfloor luggage-bay doors: recessed faces,
+  // rounded perimeter seals, stainless catches and visible hinge details.
+  const luggageBays=[[-.72,1.28],[.72,1.28],[2.02,.72]];
+  for(const [x,width] of luggageBays){
+   curvedSidePanel(g,width,.48,.055,luggageDoorMat,x,.99,side*1.205,side);
+   curvedSidePanel(g,width-.105,.375,.04,luggageInsetMat,x,.99,side*1.218,side);
+   box(g,.19,.035,.026,chrome,x+width*.27,1.105,side*1.235);
+   box(g,.13,.025,.025,trim,x+width*.27,1.105,side*1.252);
+   for(const hingeX of [x-width*.34,x+width*.34]){
+    box(g,.045,.105,.025,chrome,hingeX,.99,side*1.238);
+    box(g,.06,.025,.03,lower,hingeX,.99,side*1.255);
+   }
+   box(g,.025,.42,.035,lower,x-width/2,.99,side*1.225);
+   box(g,.025,.42,.035,lower,x+width/2,.99,side*1.225);
   }
+  // Continuous lower skirt, polished rub strip and amber side reflectors.
   box(g,5.7,.035,.035,mat(0xf0d38d,.25,.35),-.05,.68,side*1.22);
-  for(const x of [-1.65,-.15,1.35]){
-   box(g,.018,.42,.025,chrome,x,1.02,side*1.115);
+  for(const x of [-3.05,-1.48,.05,1.55,2.95]){
+   const marker=new THREE.Mesh(new THREE.BoxGeometry(.16,.055,.035),new THREE.MeshStandardMaterial({color:0xffa23c,emissive:0xff7b20,emissiveIntensity:.18,roughness:.3}));
+   marker.position.set(x,.82,side*1.235);g.add(marker);
   }
   const brand=new THREE.Mesh(new THREE.PlaneGeometry(2.65,.34),brandMaterial);
   brand.position.set(-.12,1.88,side*1.112);
