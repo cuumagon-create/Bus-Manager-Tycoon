@@ -416,10 +416,20 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
    }
    box(g,6.55,.075,.045,trim,-.02,3.02,side*1.12);
   }
-  box(g,1.05,.9,.045,glass,3.08,2.48,z);
-  box(g,.07,1.1,.06,trim,3.56,2.42,z);
+  // Full-height two-leaf passenger entrance with black seals, split glazing,
+  // stainless vertical rails, grab handle and illuminated boarding step.
+  curvedSidePanel(g,1.12,1.62,.075,windowGasket,3.08,2.13,z,side);
+  curvedSidePanel(g,.475,1.43,.045,glass,2.82,2.15,z+side*.018,side);
+  curvedSidePanel(g,.475,1.43,.045,glass,3.34,2.15,z+side*.018,side);
+  box(g,.045,1.52,.055,chrome,2.52,2.13,z+side*.04);
+  box(g,.045,1.52,.055,chrome,3.64,2.13,z+side*.04);
+  box(g,.035,1.43,.06,lower,3.08,2.15,z+side*.05);
+  box(g,.055,.38,.035,chrome,2.93,2.08,z+side*.065);
   box(g,.78,.34,.045,body,2.95,1.45,z);
   box(g,.62,.035,.055,chrome,2.95,1.23,z+side*.03);
+  box(g,1.02,.10,.44,lower,3.08,1.08,side*1.14);
+  box(g,.82,.025,.36,trim,3.08,1.14,side*1.16);
+  for(const stepX of [2.78,3.38]) box(g,.08,.035,.34,chrome,stepX,.96,side*1.15);
   // mirror arms and mirror heads
   box(g,.12,.09,.55,chrome,3.45,2.85,side*1.28);
   box(g,.18,.38,.12,lower,3.48,2.95,side*1.55);
