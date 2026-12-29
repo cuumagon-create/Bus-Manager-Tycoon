@@ -42,3 +42,8 @@ This is a single-browser prototype. Save data is local to the browser/device. Au
 - Vite builds the site into `dist/`.
 - `wrangler.jsonc` configures Workers Static Assets to deploy `./dist`.
 - Workers Builds settings: build command `npm run build`; deploy command `npx wrangler deploy`; root directory `/`.
+
+## Visual upgrade — 0.8.0
+- Replaced the coach's flat extruded body with a smooth multi-section shell and tapered end profiles.
+- Increased shadow-map resolution and rendering pixel-ratio cap while retaining a mobile performance limit.
+- Next visual passes: curved glazing, more authentic front fascia, wheel/tyre proportions, and a richer terminal environment.
