@@ -831,6 +831,18 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
    box(g,.025,.42,.035,lower,x-width/2,.99,side*1.225);
    box(g,.025,.42,.035,lower,x+width/2,.99,side*1.225);
   }
+  // Rear-side engine cooling intake: recessed mesh, horizontal vanes and service fasteners.
+  curvedSidePanel(g,.72,.43,.055,lower,-3.22,1.48,side*1.205,side);
+  curvedSidePanel(g,.61,.32,.035,luggageInsetMat,-3.22,1.48,side*1.222,side);
+  for(let ventY=1.36;ventY<=1.60;ventY+=.06){
+   box(g,.56,.018,.035,chrome,-3.22,ventY,side*1.245);
+  }
+  for(const ventX of [-3.52,-2.92]){
+   for(const ventY of [1.31,1.65]){
+    const fastener=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.018,10),chrome);
+    fastener.rotation.x=Math.PI/2;fastener.position.set(ventX,ventY,side*1.25);g.add(fastener);
+   }
+  }
   // Continuous lower skirt, polished rub strip and amber side reflectors.
   box(g,5.7,.035,.035,mat(0xf0d38d,.25,.35),-.05,.68,side*1.22);
   for(const x of [-3.05,-1.48,.05,1.55,2.95]){
