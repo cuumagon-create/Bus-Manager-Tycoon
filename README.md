@@ -83,3 +83,10 @@ This is a single-browser prototype. Save data is local to the browser/device. Au
 - Driving bounds extend from the terminal bays to the outer road corridor.
 - Added centre lines, edge lines, directional arrows and drainage details.
 - Reduced shadow casting on small decorative terminal geometry for mobile performance.
+
+
+## 0.15.0 — Coach driving utilities
+
+- Added switchable forward headlight beams.
+- Added left and right indicator controls with synchronized blinking lamps.
+- Added a short synthesized horn cue activated by player input.
