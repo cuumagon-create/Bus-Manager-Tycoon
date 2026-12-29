@@ -36,7 +36,18 @@
         </div>
         <div class="hero-scene">
           <div class="scene-label"><span class="live-dot"></span> INDONESIA TERMINAL <small>FREE 3D CAMERA · DRAG / PINCH</small></div>
+          <button class="drive-mode-toggle" id="driveModeToggle" type="button" aria-pressed="false">MODE MANAJEMEN</button>
           <canvas id="busScene"></canvas>
+          <div class="drive-hud" id="driveHud" aria-hidden="true">
+            <div class="drive-speed"><strong id="driveSpeed">0</strong><span>KM/JAM</span></div>
+            <div class="drive-pad">
+              <button type="button" data-drive="left" aria-label="Belok kiri">◀</button>
+              <button type="button" data-drive="forward" aria-label="Maju">▲</button>
+              <button type="button" data-drive="right" aria-label="Belok kanan">▶</button>
+              <button type="button" data-drive="brake" aria-label="Rem atau mundur">▼</button>
+            </div>
+            <button type="button" class="drive-exit" id="driveExit">KEMBALI KE MANAJEMEN</button>
+          </div>
           <div class="scene-footer"><span>FLEET #001</span><strong>EXECUTIVE COACH</strong><span>PUTAR · GESER · ZOOM</span></div>
         </div>
       </section>
