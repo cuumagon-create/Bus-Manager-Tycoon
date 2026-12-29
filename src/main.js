@@ -967,11 +967,40 @@ document.querySelector('#cameraZoomIn').addEventListener('click',()=>{driveCamer
 document.querySelector('#cameraRotateLeft').addEventListener('click',()=>{driveCamera.yaw-=.28;});
 document.querySelector('#cameraRotateRight').addEventListener('click',()=>{driveCamera.yaw+=.28;});
 // Drag directly on the 3D view to orbit the chase camera; vertical drag adjusts its height.
-let cameraPointer=null,cameraLastX=0,cameraLastY=0;
-canvas.addEventListener('pointerdown',e=>{if(!driveState.active||e.target!==canvas)return;cameraPointer=e.pointerId;cameraLastX=e.clientX;cameraLastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
-canvas.addEventListener('pointermove',e=>{if(cameraPointer!==e.pointerId)return;const dx=e.clientX-cameraLastX,dy=e.clientY-cameraLastY;cameraLastX=e.clientX;cameraLastY=e.clientY;driveCamera.yaw+=dx*.006;driveCamera.height=THREE.MathUtils.clamp(driveCamera.height-dy*.035,3.8,11);});
-function releaseCameraPointer(e){if(e.pointerId===cameraPointer)cameraPointer=null;}
+const cameraPointers=new Map();
+let cameraLastX=0,cameraLastY=0,cameraPinchDistance=0;
+const pointerDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+canvas.addEventListener('pointerdown',e=>{
+ if(!driveState.active||e.target!==canvas)return;
+ canvas.setPointerCapture(e.pointerId);
+ cameraPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(cameraPointers.size===1){cameraLastX=e.clientX;cameraLastY=e.clientY;}
+ if(cameraPointers.size===2){const pts=[...cameraPointers.values()];cameraPinchDistance=pointerDistance(pts[0],pts[1]);}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!cameraPointers.has(e.pointerId))return;
+ const previous=cameraPointers.get(e.pointerId);
+ cameraPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(cameraPointers.size>=2){
+  const pts=[...cameraPointers.values()],nextDistance=pointerDistance(pts[0],pts[1]);
+  if(cameraPinchDistance>0)driveCamera.distance=THREE.MathUtils.clamp(driveCamera.distance+(cameraPinchDistance-nextDistance)*.045,10,27);
+  cameraPinchDistance=nextDistance;
+ }else{
+  const dx=e.clientX-cameraLastX,dy=e.clientY-cameraLastY;
+  cameraLastX=e.clientX;cameraLastY=e.clientY;
+  driveCamera.yaw+=dx*.006;
+  driveCamera.height=THREE.MathUtils.clamp(driveCamera.height-dy*.035,3.8,11);
+ }
+});
+function releaseCameraPointer(e){
+ cameraPointers.delete(e.pointerId);
+ if(cameraPointers.size===1){const p=[...cameraPointers.values()][0];cameraLastX=p.x;cameraLastY=p.y;}
+ if(cameraPointers.size<2)cameraPinchDistance=0;
+}
 canvas.addEventListener('pointerup',releaseCameraPointer);canvas.addEventListener('pointercancel',releaseCameraPointer);
+document.querySelector('#cameraReset').addEventListener('click',()=>{
+ driveCamera.distance=16;driveCamera.height=7.4;driveCamera.yaw=0;
+});
 // Mobile analog steering; desktop keyboard steering shares the same input state.
 const joystick=document.querySelector('#driveJoystick');
 const joystickKnob=document.querySelector('#driveJoystickKnob');
