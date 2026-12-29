@@ -47,3 +47,10 @@ This is a single-browser prototype. Save data is local to the browser/device. Au
 - Replaced the coach's flat extruded body with a smooth multi-section shell and tapered end profiles.
 - Increased shadow-map resolution and rendering pixel-ratio cap while retaining a mobile performance limit.
 - Next visual passes: curved glazing, more authentic front fascia, wheel/tyre proportions, and a richer terminal environment.
+
+
+## Visual upgrade — 0.9.0: Indonesian coachbuilder lineup
+- Added distinct configurable coach profiles inspired by popular Indonesian body styles: Jetbus 5 SHD, Legacy SR3, Avante H8, and a double-decker configuration.
+- Each profile varies roof height, shoulder contour, window proportions, windscreen rake, and upper-deck glazing where applicable.
+- Expanded the terminal showcase with multiple coach silhouettes and updated fleet labels.
+- Models remain original procedural Three.js geometry; this is not a reproduction of proprietary Bus Company Manager assets.
