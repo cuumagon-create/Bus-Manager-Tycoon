@@ -39,3 +39,25 @@
 .drive-pedals{padding-top:40px}
 .gear-reverse{position:absolute;right:0;bottom:calc(100% - 32px);width:100%;height:30px;padding:0 9px;border:1px solid #d6ad6280!important;border-radius:8px;background:#10251feF;color:#f1d49a!important;font:800 8px 'DM Sans'!important;letter-spacing:.8px;pointer-events:auto;touch-action:manipulation}
 .gear-reverse.selected{background:linear-gradient(145deg,#9c3d2f,#572019)!important;border-color:#ffb09a!important;color:#fff1e7!important;box-shadow:0 0 14px #d45b3d66}
+
+
+/* 0.11.0 — immersive portrait-first gameplay layout */
+@media (max-width:800px){
+ html,body{min-height:100%;background:#07110f}body{overflow-x:hidden}
+ .app-shell{width:100%;max-width:none;margin:0;padding:0}
+ .topbar{position:absolute;z-index:8;top:0;left:0;right:0;height:64px;padding:0 15px;border-bottom:1px solid #ffffff20;background:linear-gradient(180deg,rgba(4,12,9,.94),rgba(4,12,9,.52),transparent);backdrop-filter:blur(7px)}
+ .brand{gap:9px}.brand-mark{width:34px;height:34px;font-size:15px}.brand-name{font-size:16px}.brand-sub{font-size:6px;letter-spacing:1.4px}
+ .top-actions{gap:0}.profile{font-size:7px;gap:7px}.avatar{width:26px;height:26px}
+ main{padding:0 0 22px}.hero{display:block;min-height:0;margin:0}.hero-copy{display:none}
+ .hero-scene{width:100%;height:100vh;height:100svh;min-height:560px;border:0;border-bottom:1px solid #d6ad6240;border-radius:0;background:radial-gradient(ellipse at 50% 42%,#29483a 0%,#10251d 54%,#07110f 100%);overflow:hidden}
+ .hero-scene:before{background:linear-gradient(90deg,transparent 49.8%,#d6ad6209 50%,transparent 50.2%),linear-gradient(#d6ad6208 1px,transparent 1px);background-size:100% 100%,36px 36px}
+ .hero-scene canvas{width:100%;height:100%;display:block;touch-action:none}
+ .scene-label{top:78px;left:15px;font-size:8px;text-shadow:0 2px 8px #000}.scene-label small{display:block;margin:5px 0 0 13px}
+ .scene-footer{padding:12px 14px calc(13px + env(safe-area-inset-bottom));font-size:7px;background:linear-gradient(0deg,#06100df2,#06100dbb)}.scene-footer strong{font-size:9px}
+ .drive-mode-toggle{top:76px;right:12px}.drive-exit{top:76px}.drive-speed{top:120px}
+ .drive-joystick{bottom:calc(22px + env(safe-area-inset-bottom))}.drive-pedals{bottom:calc(22px + env(safe-area-inset-bottom))}
+ .operation-strip{margin:12px 12px 14px;border-radius:12px}.stats-grid{margin:0 12px 14px}
+ .content-grid,.bottom-grid{margin-left:12px;margin-right:12px}footer{margin:0 14px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){.brand-sub{display:none}.profile span{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(min-width:801px){.hero-scene{min-height:520px;height:min(68vh,760px)}.hero{min-height:560px}}
