@@ -35,3 +35,7 @@
  .pedal.handbrake{width:48px;height:58px;font-size:7px}
  .drive-exit{left:10px;top:10px;font-size:7px}
 }
+/* Selectable reverse gear, placed above the right-side pedals. */
+.drive-pedals{padding-top:40px}
+.gear-reverse{position:absolute;right:0;bottom:calc(100% - 32px);width:100%;height:30px;padding:0 9px;border:1px solid #d6ad6280!important;border-radius:8px;background:#10251feF;color:#f1d49a!important;font:800 8px 'DM Sans'!important;letter-spacing:.8px;pointer-events:auto;touch-action:manipulation}
+.gear-reverse.selected{background:linear-gradient(145deg,#9c3d2f,#572019)!important;border-color:#ffb09a!important;color:#fff1e7!important;box-shadow:0 0 14px #d45b3d66}
