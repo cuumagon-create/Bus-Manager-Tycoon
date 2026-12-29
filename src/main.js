@@ -224,20 +224,22 @@ function setDriveMode(active){
 }
 driveToggle.addEventListener('click',()=>setDriveMode(!driveState.active));
 document.querySelector('#driveExit').addEventListener('click',()=>setDriveMode(false));
-// Mobile steering joystick: drag left/right to steer, release to recenter.
+// Mobile analog steering; desktop keyboard steering shares the same input state.
 const joystick=document.querySelector('#driveJoystick');
 const joystickKnob=document.querySelector('#driveJoystickKnob');
-let joystickPointer=null;
+let joystickPointer=null, joystickSteer=0;
+const driveKeys=new Set();
 function moveJoystick(e){
  const rect=joystick.getBoundingClientRect(), center=rect.left+rect.width/2;
- const radius=(Math.min(rect.width,112)-48)/2;
+ const radius=Math.max(1,(Math.min(rect.width,112)-48)/2);
  const dx=THREE.MathUtils.clamp(e.clientX-center,-radius,radius);
- driveState.steer=dx/radius;
+ joystickSteer=dx/radius;
+ driveState.steer=joystickSteer;
  joystickKnob.style.transform=`translate(${dx}px, 0px)`;
 }
 joystick.addEventListener('pointerdown',e=>{e.preventDefault();joystickPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveJoystick(e);});
 joystick.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer)moveJoystick(e);});
-function releaseJoystick(e){if(e.pointerId!==joystickPointer)return;joystickPointer=null;driveState.steer=0;joystickKnob.style.transform='translate(0px, 0px)';}
+function releaseJoystick(e){if(e.pointerId!==joystickPointer)return;joystickPointer=null;joystickSteer=0;driveState.steer=(driveKeys.has('ArrowLeft')||driveKeys.has('a')?-1:0)+(driveKeys.has('ArrowRight')||driveKeys.has('d')?1:0);joystickKnob.style.transform='translate(0px, 0px)';}
 joystick.addEventListener('pointerup',releaseJoystick);
 joystick.addEventListener('pointercancel',releaseJoystick);
 document.querySelectorAll('[data-drive]').forEach(button=>{
@@ -249,8 +251,22 @@ document.querySelectorAll('[data-drive]').forEach(button=>{
  button.addEventListener('pointercancel',stop);
  button.addEventListener('pointerleave',stop);
 });
-window.addEventListener('keydown',e=>{if(!driveState.active)return;const map={ArrowUp:'forward',w:'forward',ArrowDown:'brake',s:'brake'};const key=map[e.key];if(key){driveState[key]=true;e.preventDefault();}});
-window.addEventListener('keyup',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'brake',s:'brake'};const key=map[e.key];if(key)driveState[key]=false;});
+window.addEventListener('keydown',e=>{
+ if(!driveState.active)return;
+ const k=e.key.length===1?e.key.toLowerCase():e.key;
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d',' '].includes(k))e.preventDefault();
+ if(k==='ArrowUp'||k==='w')driveState.forward=true;
+ if(k==='ArrowDown'||k==='s')driveState.brake=true;
+ if(k==='ArrowLeft'||k==='a'||k==='ArrowRight'||k==='d')driveKeys.add(k);
+ if(!joystickPointer)driveState.steer=(driveKeys.has('ArrowLeft')||driveKeys.has('a')?-1:0)+(driveKeys.has('ArrowRight')||driveKeys.has('d')?1:0);
+});
+window.addEventListener('keyup',e=>{
+ const k=e.key.length===1?e.key.toLowerCase():e.key;
+ if(k==='ArrowUp'||k==='w')driveState.forward=false;
+ if(k==='ArrowDown'||k==='s')driveState.brake=false;
+ driveKeys.delete(k);
+ if(!joystickPointer)driveState.steer=(driveKeys.has('ArrowLeft')||driveKeys.has('a')?-1:0)+(driveKeys.has('ArrowRight')||driveKeys.has('d')?1:0);
+});
 // A second coach parked in the far bay adds scale and life to the terminal.
 const distantBus=createCoach({paint:0x263e39,accent:0xc7d7cb,position:[-12,.02,-7],scale:.67});
 distantBus.rotation.y=Math.PI*.98;
@@ -267,9 +283,11 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  if(driveState.active){
-  const targetSpeed=driveState.handbrake?0:(driveState.forward?10:0);
-  const response=driveState.handbrake?Math.min(1,dt*10):(driveState.brake?Math.min(1,dt*5):Math.min(1,dt*1.8));
-  driveState.speed+=(targetSpeed-driveState.speed)*response;
+  // Brake input takes priority over throttle; acceleration and braking have distinct rates.
+  const targetSpeed=(driveState.handbrake||driveState.brake)?0:(driveState.forward?12:0);
+  const rate=targetSpeed>driveState.speed?3.2:(driveState.handbrake?18:(driveState.brake?10:2.0));
+  const speedStep=rate*dt;
+  driveState.speed+=THREE.MathUtils.clamp(targetSpeed-driveState.speed,-speedStep,speedStep);
   if(Math.abs(driveState.speed)>.12){
    const steer=driveState.steer;
    bus.rotation.y-=steer*dt*.72*Math.min(1,Math.abs(driveState.speed)/4);
