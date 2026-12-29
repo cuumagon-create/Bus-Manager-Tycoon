@@ -70,6 +70,7 @@ const roundedPanel=(parent,w,h,r,material,x,y,z,orientation='side',side=1)=>{
  mesh.position.set(x,y,z);
  if(orientation==='side'&&side<0)mesh.rotation.y=Math.PI;
  if(orientation==='front')mesh.rotation.y=Math.PI/2;
+ if(orientation==='back')mesh.rotation.y=-Math.PI/2;
  mesh.castShadow=false;parent.add(mesh);return mesh;
 };
 
@@ -239,9 +240,10 @@ const COACH_PROFILES={
  'AVANTE H8':{roof:3.28,shoulder:3.08,windowY:2.62,windowH:.98,windowW:.86,windowStep:.96,frontTilt:.14,doubleDeck:false},
  'DOUBLE DECKER':{roof:4.18,shoulder:3.96,windowY:2.52,windowH:.82,windowW:.78,windowStep:.91,frontTilt:.12,doubleDeck:true}
 };
-function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,model='JETBUS 5 SHD'}={}){
+function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,lengthScale=1.5,model='JETBUS 5 SHD'}={}){
  const profile=COACH_PROFILES[model]||COACH_PROFILES['JETBUS 5 SHD'];
- const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.setScalar(scale);g.userData.model=model;
+ const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.set(scale*lengthScale,scale,scale);g.userData.model=model;
+ if(model==='JETBUS 5 SHD')g.userData.spec=INITIAL_BIG_BUS_AKAP;
  const body=mat(paint,.52,.24), lower=mat(0x202725,.28,.36), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.32,roughness:.105,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.35}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.58,.24);body.envMapIntensity=1.2;trim.envMapIntensity=1.1;
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
  // Smooth multi-section coach shell: rounded roof shoulders and tapered front/rear.
@@ -305,7 +307,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   const wiper=box(g,.035,.025,.62,chrome,3.835,2.02,z);
   wiper.rotation.x=(z<0?-.08:.08);
  }
- roundedPanel(g,2.1,.95,.14,glass,-3.775,2.45,0,'front');
+ roundedPanel(g,2.1,.95,.14,glass,-3.775,2.45,0,'back');
  if(profile.doubleDeck)roundedPanel(g,1.92,.68,.12,glass,-3.785,3.53,0,'front');
  // Side passenger windows, pillars, luggage doors and side mirrors
  for(const side of [-1,1]){
@@ -348,7 +350,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   box(g,.16,.13,.42,chrome,-3.88,.72,z);
  }
  // Wheel arches, tires, hubs and mudguards
- for(const x of [-2.45,1.75,2.75]){
+ for(const x of [-2.75,-1.75,2.75]){
   for(const side of [-1,1]){
    const z=side*1.19;
    const tire=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.24,32),rubber);
