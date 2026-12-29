@@ -290,7 +290,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  const profile=COACH_PROFILES[model]||COACH_PROFILES['JETBUS 5 SHD'];
  const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.set(scale*lengthScale,scale*1.24,scale*1.04);g.userData.model=model;
  if(model==='JETBUS 5 SHD')g.userData.spec=INITIAL_BIG_BUS_AKAP;
- const body=mat(paint,.62,.2), lower=mat(0x202725,.28,.36), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.32,roughness:.105,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.35}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.58,.24);body.envMapIntensity=1.2;trim.envMapIntensity=1.1;
+ const body=mat(paint,.62,.2), lower=mat(0x202725,.28,.36), windowGasket=mat(0x101a1b,.22,.34), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.32,roughness:.105,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.35}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.58,.24);body.envMapIntensity=1.2;trim.envMapIntensity=1.1;
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
  // Smooth multi-section coach shell: rounded roof shoulders and tapered front/rear.
  // The ring-based surface removes the flat extruded slab look while staying mobile-friendly.
@@ -404,7 +404,6 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  for(const side of [-1,1]){
   const z=side*1.105;
   for(let x=-3.05;x<=2.45;x+=profile.windowStep){
-   const windowGasket=mat(0x101a1b,.22,.34);
    curvedSidePanel(g,profile.windowW+.075,profile.windowH+.075,.09,windowGasket,x,profile.windowY,z,side);
    curvedSidePanel(g,profile.windowW,profile.windowH,.075,glass,x,profile.windowY,z+side*.006,side);
    box(g,.045,profile.windowH+.11,.055,chrome,x+profile.windowW/2-.02,profile.windowY,z+side*.035);
