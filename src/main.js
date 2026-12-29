@@ -485,6 +485,14 @@ doubleDeckerBus.rotation.y=.08;
 // road traffic and animated pedestrians. Kept modular for future GLB assets.
 const terminalWorld=createTerminalWorld(THREE,scene,{box,cylinder,mat});
 
+// Scheduled-looking coach traffic on the public road adds a moving fleet layer.
+// It is independent of the player's manually driven lead coach.
+const roadCoach=createCoach({paint:0xe5e4dc,accent:0x9b3430,position:[-34,.02,15.5],scale:.82,model:'JETBUS 5 SHD'});
+roadCoach.rotation.y=0;
+roadCoach.userData.roadProgress=0;
+roadCoach.userData.roadSpeed=4.6;
+
+
 // Camera controls: mouse drag on desktop, one-finger orbit and pinch zoom on phones.
 const controls=new OrbitControls(camera,canvas);
 controls.target.set(0,1.45,0);controls.enableDamping=true;controls.dampingFactor=.065;
@@ -516,6 +524,10 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  terminalWorld.update(dt,t);
+ const roadProgress=(roadCoach.userData.roadProgress+roadCoach.userData.roadSpeed*dt)%68;
+ roadCoach.userData.roadProgress=roadProgress;
+ roadCoach.position.x=-34+roadProgress;
+ roadCoach.userData.wheels.forEach(w=>{w.rotation.z-=roadCoach.userData.roadSpeed*dt*1.8;});
  if(driveState.active){
   // Brake input takes priority over throttle; acceleration and braking have distinct rates.
   const targetSpeed=(driveState.handbrake||driveState.brake)?0:(driveState.forward?(driveState.reverse?-7:22):0);
