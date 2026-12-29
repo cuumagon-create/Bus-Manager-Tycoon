@@ -33,6 +33,14 @@ export function createTerminalWorld(THREERef, scene, helpers) {
     parent.add(mesh);
     return mesh;
   };
+  const addBeamBetween = (parent, start, end, radius, material) => {
+    const a = new THREE.Vector3(...start), b = new THREE.Vector3(...end);
+    const direction = b.clone().sub(a);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, direction.length(), 8), material);
+    beam.position.copy(a).add(b).multiplyScalar(.5);
+    beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+    beam.castShadow = true; parent.add(beam); return beam;
+  };
   const addTextBoard = (text, sub, width, height, x, y, z) => {
     const canvas = document.createElement('canvas');
     canvas.width = 1024; canvas.height = 256;
@@ -105,10 +113,28 @@ export function createTerminalWorld(THREERef, scene, helpers) {
   for (let x=-11.5; x<=3.5; x+=3) {
     addBox(canopy,.18,3.8,.2,mat(0x9b9e8e,.48,.35),x,1.9,-2.2);
     addBox(canopy,.32,.12,6.1,shared.dark,x,3.72,-5.1);
+    // Twin diagonal steel braces make the canopy read as a real terminal
+    // structure instead of a floating flat slab.
+    addBeamBetween(canopy,[x,3.25,-2.25],[x,4.0,-4.75],.065,mat(0x8c9a91,.62,.3));
+    addBeamBetween(canopy,[x,3.25,-7.75],[x,4.0,-5.45],.065,mat(0x8c9a91,.62,.3));
+    addBox(canopy,.32,.16,.34,shared.gold,x,3.32,-2.22);
+    addBox(canopy,.32,.16,.34,shared.gold,x,3.32,-7.82);
     for(let z=-7.4;z<=-2.7;z+=1.15) addBox(canopy,.055,.055,.055,shared.gold,x,3.58,z);
   }
   for(let x=-11;x<=3;x+=2.8) {
     addBox(canopy,2.35,.035,.035,mat(0x84948b,.55,.35),x,3.68,-5.1);
+  }
+  // Roof glazing, fascia lighting and drainage details.
+  const skylightMat = new THREE.MeshPhysicalMaterial({color:0x78999a,metalness:.18,roughness:.16,transmission:.18,transparent:true,opacity:.78,clearcoat:1});
+  for (const x of [-8.2,-4.1,0]) {
+    addBox(canopy,3.35,.055,1.12,shared.dark,x,4.185,-5.1);
+    addBox(canopy,3.18,.035,.94,skylightMat,x,4.22,-5.1);
+    for (const z of [-5.63,-4.57]) addBox(canopy,3.2,.035,.035,shared.gold,x,4.24,z);
+  }
+  const fasciaLight = new THREE.MeshBasicMaterial({color:0xffe4b0});
+  addBox(canopy,16.2,.045,.055,fasciaLight,-4,3.79,-2.0);
+  for (const x of [-11.5,-8.5,-5.5,-2.5,.5,3.5]) {
+    addBeamBetween(canopy,[x,3.5,-2.1],[x,1.0,-2.1],.035,shared.dark);
   }
   // Gate numbers and boarding platform islands.
   for(let i=0;i<5;i++){
