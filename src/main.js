@@ -500,6 +500,16 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  for(const y of [1.055,1.305]) box(g,.045,.025,.72,frontIntakeFrame,3.94,y,0);
  for(const z of [-.34,.34]) box(g,.045,.27,.025,frontIntakeFrame,3.94,1.18,z);
  for(let y=1.09;y<=1.27;y+=.045) box(g,.055,.014,.59,chrome,3.95,y,0);
+ // Deep vertical radiator vanes sit behind the horizontal grille bars.
+ // The alternating dark fins create visible depth without a heavy mesh texture.
+ for(let z=-.255;z<=.256;z+=.064){
+  box(g,.035,.205,.018,mat(0x111817,.22,.58),3.918,1.18,z);
+ }
+ // Wrap-around bumper end caps and corner rub strips soften the flat front edge.
+ for(const side of [-1,1]){
+  const bumperCap=roundedPanel(g,.32,.19,.095,lower,3.79,.72,side*1.12,'front',side);
+  const bumperRub=roundedPanel(g,.22,.055,.045,chrome,3.80,.72,side*1.14,'front',side);
+ }
  const frontPlateCanvas=document.createElement('canvas');
  frontPlateCanvas.width=512;frontPlateCanvas.height=144;
  const frontPlateCtx=frontPlateCanvas.getContext('2d');
