@@ -68,3 +68,10 @@ This is a single-browser prototype. Save data is local to the browser/device. Au
 - Removed introductory hero copy from the phone gameplay viewport; management panels now follow below the game scene in the scrollable page.
 - Added safe-area-aware positioning for the management/driving HUD and brand overlay.
 - Increased the desktop gameplay viewport; bus assets and management systems remain under active development.
+
+
+## 0.13.0 — Terminal traffic and rendering
+
+- Added a moving coach on the public terminal road, separate from manual driving mode.
+- Added procedural sky-based reflections for coach paint, glass and metal trim.
+- Added fine asphalt texture and tuned mobile shadow-map cost.
