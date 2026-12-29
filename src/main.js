@@ -1202,8 +1202,10 @@ function animate(){
   w.rotation.y=THREE.MathUtils.damp(w.rotation.y,steeringAngle,9,dt);
  });
  if(bus.userData.steeringWheel){
+  // The steering rim's spin axis is its local Z axis (the wheel faces the driver).
+  // Animate around that axis so the rim visibly turns with the front axle.
   const steeringTarget=driveState.active? -driveState.steer*.72:0;
-  bus.userData.steeringWheel.rotation.x=THREE.MathUtils.damp(bus.userData.steeringWheel.rotation.x,steeringTarget,10,dt);
+  bus.userData.steeringWheel.rotation.z=THREE.MathUtils.damp(bus.userData.steeringWheel.rotation.z,steeringTarget,10,dt);
  }
  renderer.render(scene,camera);
 }
