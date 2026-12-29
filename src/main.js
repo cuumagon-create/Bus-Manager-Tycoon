@@ -900,6 +900,9 @@ const vehicleLights={headlights:false,indicator:'off'};
  }
 // Hybrid driving: direct control of the lead coach.
 const driveState={active:false,forward:false,reverse:false,brake:false,handbrake:false,steer:0,speed:0};
+// Adjustable third-person chase camera for mobile driving.
+const driveCamera={distance:16,height:7.4,yaw:0};
+function driveCameraOffset(){return new THREE.Vector3(-driveCamera.distance,driveCamera.height,driveCamera.distance*.43).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y+driveCamera.yaw);}
 const driveHud=document.querySelector('#driveHud');
 const driveToggle=document.querySelector('#driveModeToggle');
 const driveSpeed=document.querySelector('#driveSpeed');
@@ -950,14 +953,25 @@ function setDriveMode(active){
  driveHud.setAttribute('aria-hidden',String(!active));
  driveToggle.textContent=active?'MODE MENGEMUDI':'MODE MANAJEMEN';
  driveToggle.setAttribute('aria-pressed',String(active));
- if(active){controls.target.copy(bus.position).add(new THREE.Vector3(0,1.4,0));camera.position.copy(bus.position).add(new THREE.Vector3(7.5,4.2,8.5));controls.update();}
- else{driveState.forward=false;driveState.reverse=false;driveState.brake=false;driveState.handbrake=false;driveState.steer=0;driveState.speed=0;updateGearButton();joystickKnob.style.transform='translate(0px, 0px)';driveSpeed.textContent='0';}
+ if(active){controls.enabled=false;driveCamera.distance=16;driveCamera.height=7.4;driveCamera.yaw=0;controls.target.copy(bus.position).add(new THREE.Vector3(0,1.55,0));camera.position.copy(bus.position).add(driveCameraOffset());}
+ else{controls.enabled=true;driveState.forward=false;driveState.reverse=false;driveState.brake=false;driveState.handbrake=false;driveState.steer=0;driveState.speed=0;updateGearButton();joystickKnob.style.transform='translate(0px, 0px)';driveSpeed.textContent='0';}
  // Re-measure after the full-screen layout transition so the 3D viewport
  // uses the entire safe-area-aware mobile display.
  requestAnimationFrame(()=>{resize();});
 }
 driveToggle.addEventListener('click',()=>setDriveMode(!driveState.active));
 document.querySelector('#driveExit').addEventListener('click',()=>setDriveMode(false));
+// Dedicated touch-friendly camera controls: zoom and rotate without interrupting driving.
+document.querySelector('#cameraZoomOut').addEventListener('click',()=>{driveCamera.distance=THREE.MathUtils.clamp(driveCamera.distance+2,10,27);});
+document.querySelector('#cameraZoomIn').addEventListener('click',()=>{driveCamera.distance=THREE.MathUtils.clamp(driveCamera.distance-2,10,27);});
+document.querySelector('#cameraRotateLeft').addEventListener('click',()=>{driveCamera.yaw-=.28;});
+document.querySelector('#cameraRotateRight').addEventListener('click',()=>{driveCamera.yaw+=.28;});
+// Drag directly on the 3D view to orbit the chase camera; vertical drag adjusts its height.
+let cameraPointer=null,cameraLastX=0,cameraLastY=0;
+canvas.addEventListener('pointerdown',e=>{if(!driveState.active||e.target!==canvas)return;cameraPointer=e.pointerId;cameraLastX=e.clientX;cameraLastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(cameraPointer!==e.pointerId)return;const dx=e.clientX-cameraLastX,dy=e.clientY-cameraLastY;cameraLastX=e.clientX;cameraLastY=e.clientY;driveCamera.yaw+=dx*.006;driveCamera.height=THREE.MathUtils.clamp(driveCamera.height-dy*.035,3.8,11);});
+function releaseCameraPointer(e){if(e.pointerId===cameraPointer)cameraPointer=null;}
+canvas.addEventListener('pointerup',releaseCameraPointer);canvas.addEventListener('pointercancel',releaseCameraPointer);
 // Mobile analog steering; desktop keyboard steering shares the same input state.
 const joystick=document.querySelector('#driveJoystick');
 const joystickKnob=document.querySelector('#driveJoystickKnob');
@@ -1106,7 +1120,7 @@ function animate(){
   // Offset is defined in the bus' local frame so turns remain readable on a phone screen.
   const target=bus.position.clone().add(new THREE.Vector3(0,1.55,0));
   // Rear three-quarter chase view: keeps the coach ahead of the camera and its full body readable on portrait phones.
-   const chaseOffset=new THREE.Vector3(-10.5,6.0,4.8).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y);
+   const chaseOffset=driveCameraOffset();
   const desiredCamera=bus.position.clone().add(chaseOffset);
   const followBlend=1-Math.exp(-5.5*dt);
   controls.target.lerp(target,followBlend);
@@ -1116,7 +1130,8 @@ function animate(){
  bus.userData.wheels.forEach(w=>{
   w.rotation.z+=driveState.active?driveState.speed*dt*1.8:t*.0008;
   // Only the forward axle pivots into the turn; rear axles remain aligned.
-  const steeringAngle=w.position.x>2.5&&driveState.active?effectiveSteerAngle:0;
+  // Wheel mesh local yaw is opposite the vehicle's steering-angle convention.
+  const steeringAngle=w.position.x>2.5&&driveState.active?-effectiveSteerAngle:0;
   w.rotation.y=THREE.MathUtils.damp(w.rotation.y,steeringAngle,9,dt);
  });
  if(bus.userData.steeringWheel){
