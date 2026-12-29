@@ -46,6 +46,15 @@ for(let x=-15;x<=3;x+=3){
 }
 box(terminal,4,.72,.12,mat(0x0d211d),-6,2.65,-10.42);
 box(terminal,3.7,.07,.05,mat(0xd6ad62,.5,.3),-6,2.25,-10.32);
+const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;
+const signCtx=signCanvas.getContext('2d');
+signCtx.fillStyle='#10251f';signCtx.fillRect(0,0,1024,256);
+signCtx.strokeStyle='#d6ad62';signCtx.lineWidth=12;signCtx.strokeRect(14,14,996,228);
+signCtx.textAlign='center';signCtx.fillStyle='#f4e5c3';signCtx.font='900 76px Arial';signCtx.fillText('TERMINAL ANTAR KOTA',512,112);
+signCtx.fillStyle='#d6ad62';signCtx.font='700 38px Arial';signCtx.fillText('KEPENG TRANS  •  BUS DEPARTURE',512,184);
+const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+const signBoard=new THREE.Mesh(new THREE.PlaneGeometry(3.55,.88),new THREE.MeshBasicMaterial({map:signTexture}));
+signBoard.position.set(-6,2.72,-10.22);terminal.add(signBoard);
 // Canopy roof, supports, ticket counters
 box(terminal,15,.18,5.2,-1===0?cream:mat(0x243b34,.3,.4),-3,3.1,-5.2);
 for(let x=-10;x<=4;x+=3.5) box(terminal,.16,3,.16,mat(0xc3b18a),x,1.5,-3.1);
@@ -221,7 +230,7 @@ const joystickKnob=document.querySelector('#driveJoystickKnob');
 let joystickPointer=null;
 function moveJoystick(e){
  const rect=joystick.getBoundingClientRect(), center=rect.left+rect.width/2;
- const radius=rect.width*.34;
+ const radius=(Math.min(rect.width,112)-48)/2;
  const dx=THREE.MathUtils.clamp(e.clientX-center,-radius,radius);
  driveState.steer=dx/radius;
  joystickKnob.style.transform=`translate(${dx}px, 0px)`;
@@ -233,7 +242,7 @@ joystick.addEventListener('pointerup',releaseJoystick);
 joystick.addEventListener('pointercancel',releaseJoystick);
 document.querySelectorAll('[data-drive]').forEach(button=>{
  const key=button.dataset.drive;
- const start=e=>{e.preventDefault();driveState[key]=true;};
+ const start=e=>{e.preventDefault();driveState[key]=true;button.setPointerCapture?.(e.pointerId);};
  const stop=e=>{e.preventDefault();driveState[key]=false;};
  button.addEventListener('pointerdown',start);
  button.addEventListener('pointerup',stop);
@@ -258,8 +267,8 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  if(driveState.active){
-  const targetSpeed=driveState.handbrake?0:(driveState.forward?10:(driveState.brake?-3:0));
-  const response=driveState.handbrake?Math.min(1,dt*8):(driveState.brake?Math.min(1,dt*4):Math.min(1,dt*2.2));
+  const targetSpeed=driveState.handbrake?0:(driveState.forward?10:0);
+  const response=driveState.handbrake?Math.min(1,dt*10):(driveState.brake?Math.min(1,dt*5):Math.min(1,dt*1.8));
   driveState.speed+=(targetSpeed-driveState.speed)*response;
   if(Math.abs(driveState.speed)>.12){
    const steer=driveState.steer;
@@ -271,7 +280,9 @@ function animate(){
   }
   driveSpeed.textContent=String(Math.round(Math.abs(driveState.speed)*3.6));
   const target=bus.position.clone().add(new THREE.Vector3(0,1.4,0));
-  controls.target.lerp(target,.08);
+  const followDelta=target.clone().sub(controls.target).multiplyScalar(.12);
+  controls.target.add(followDelta);
+  camera.position.add(followDelta);
  }
  controls.update();
  bus.userData.wheels.forEach(w=>{w.rotation.z+=driveState.active?driveState.speed*dt*1.8:t*.0008;});
