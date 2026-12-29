@@ -483,11 +483,11 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   box(g,.035,.026,1.38,chrome,-3.95,y,0);
  }
  const redLens=new THREE.MeshPhysicalMaterial({color:0x9d171c,emissive:0x4a0508,emissiveIntensity:.22,roughness:.22,clearcoat:1});
- const amberLens=new THREE.MeshPhysicalMaterial({color:0xff8a22,emissive:0x5a2100,emissiveIntensity:.18,roughness:.2,clearcoat:1});
+ const rearAmberLens=new THREE.MeshPhysicalMaterial({color:0xff8a22,emissive:0x5a2100,emissiveIntensity:.18,roughness:.2,clearcoat:1});
  const reverseLens=new THREE.MeshPhysicalMaterial({color:0xdce8df,emissive:0x27332d,emissiveIntensity:.08,roughness:.16,clearcoat:1});
  for(const z of [-.94,.94]){
   box(g,.075,.78,.34,lower,-3.945,1.63,z);
-  for(const [y,h,material] of [[1.88,.18,redLens],[1.64,.16,amberLens],[1.42,.14,redLens],[1.22,.12,reverseLens]]){
+  for(const [y,h,material] of [[1.88,.18,redLens],[1.64,.16,rearAmberLens],[1.42,.14,redLens],[1.22,.12,reverseLens]]){
    roundedPanel(g,.24,h,.035,material,-3.99,y,z,'back');
   }
   box(g,.035,.82,.39,chrome,-3.955,1.63,z);
