@@ -215,8 +215,11 @@ export function createTerminalWorld(THREERef, scene, helpers) {
     for(let slot=-3;slot<=3;slot++) addBox(scene,.055,.012,.32,shared.dark,x+slot*.12,.092,20.45);
   }
 
-  // Detailed low-rise city blocks beyond the terminal perimeter.
+  // Indonesian urban edge: articulated low-rise shop-houses with rounded
+  // plaster masses, recessed glazing, sun shades, balconies and roof hardware.
   const buildingColors=[0x8b948b,0xc0b39b,0x667a75,0x9c8e7d,0x7b8c83];
+  const windowGlass=[0x31505a,0x263e43,0x3a5960].map(c=>new THREE.MeshPhysicalMaterial({color:c,metalness:.22,roughness:.22,clearcoat:.7}));
+  const frameMat=mat(0xd2c8b4,.18,.58), balconyMetal=mat(0x384a43,.62,.38);
   for(let i=0;i<12;i++){
     const x=-33+i*6;
     const height=5.2+(i%4)*1.65;
@@ -224,16 +227,42 @@ export function createTerminalWorld(THREERef, scene, helpers) {
     const building=new THREE.Group();
     building.position.set(x,0,-32-(i%2)*4);
     scene.add(building);
-    addBox(building,width,height,3.8,mat(buildingColors[i%buildingColors.length]),0,height/2,0);
-    addBox(building,width+.25,.22,4.0,mat(0x394b43),0,height+.08,0);
-    for(let floor=0;floor<Math.floor(height/1.45);floor++){
-      for(let col=0;col<Math.max(2,Math.floor(width/1.2));col++){
-        const wx=-width/2+.65+col*1.2;
-        addBox(building,.58,.72,.045,mat(i%3===0?0x31505a:0x263e43,.25,.2),wx,.95+floor*1.45,1.94);
-        addBox(building,.64,.055,.06,shared.white,wx,1.34+floor*1.45,1.97);
+    const shell=new THREE.Mesh(new RoundedBoxGeometry(width,height,3.8,2,.16),mat(buildingColors[i%buildingColors.length]));
+    shell.position.y=height/2;shell.castShadow=true;shell.receiveShadow=true;building.add(shell);
+    // Projecting floor bands and a parapet cap break up the flat tower silhouette.
+    for(let floor=1;floor<Math.floor(height/1.45);floor++){
+      const level=floor*1.45;
+      addBox(building,width+.12,.095,3.94,frameMat,0,level,0);
+      const count=Math.max(2,Math.floor(width/1.2));
+      for(let col=0;col<count;col++){
+        const wx=-width/2+.65+col*1.2, wy=.95+(floor-1)*1.45;
+        const paneW=.58, paneH=.72, paneZ=1.94;
+        addBox(building,paneW,paneH,.045,windowGlass[(i+floor+col)%windowGlass.length],wx,wy,paneZ);
+        // Slim stone reveals and lintel make each opening read as a recess.
+        addBox(building,.075,paneH+.12,.09,frameMat,wx-paneW/2-.045,wy,paneZ+.025);
+        addBox(building,.075,paneH+.12,.09,frameMat,wx+paneW/2+.045,wy,paneZ+.025);
+        addBox(building,paneW+.16,.075,.09,frameMat,wx,wy+paneH/2+.045,paneZ+.025);
+        addBox(building,paneW+.16,.075,.09,frameMat,wx,wy-paneH/2-.045,paneZ+.025);
+        // Alternate shallow balconies add depth without crowding the street.
+        if((col+floor+i)%2===0){
+          addBox(building,.92,.075,.48,mat(0x777d72),wx,wy-.43,2.16);
+          addBox(building,.92,.055,.045,balconyMetal,wx,wy-.04,2.39);
+          for(const side of [-1,1]) addBox(building,.045,.28,.045,balconyMetal,wx+side*.44,wy-.19,2.39);
+          for(let rail=-1;rail<=1;rail++) addBox(building,.035,.24,.035,balconyMetal,wx+rail*.3,wy-.18,2.39);
+        }
       }
     }
-    addBox(building,width*.58,.34,.1,shared.dark,0,height-.8,1.98);
+    // Ground-floor shopfront and a narrow sign fascia.
+    addBox(building,width*.72,1.18,.055,windowGlass[i%windowGlass.length],0,.78,1.94);
+    addBox(building,width*.78,.24,.13,shared.dark,0,1.55,2.0);
+    addBox(building,width+.28,.2,4.05,mat(0x394b43),0,height+.08,0);
+    // Rooftop water tanks and service plant, common on Indonesian shop-houses.
+    if(i%3!==1){
+      const tank=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.92,16),mat(0x596e70,.12,.48));
+      tank.position.set(width*.22,height+.68,-.35);tank.castShadow=true;building.add(tank);
+      addBox(building,.12,.18,.12,balconyMetal,width*.22,height+1.22,-.35);
+      addBox(building,1.35,.22,.9,mat(0x59615a),-width*.22,height+.2,-.35);
+    }
   }
 
   // Tropical street trees with layered foliage and planted medians.
