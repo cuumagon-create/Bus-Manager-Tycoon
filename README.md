@@ -61,3 +61,10 @@ This is a single-browser prototype. Save data is local to the browser/device. Au
 - Added a PO entrance gate with security post and barrier arm.
 - Added diesel dispensers, a workshop facade and a bus-wash gantry.
 - Kept the changes on the feature branch; production `main` is unchanged.
+
+
+## 0.11.0 — Portrait-first immersive gameplay shell
+- Reworked the mobile web layout around a full-viewport portrait 3D gameplay scene.
+- Removed introductory hero copy from the phone gameplay viewport; management panels now follow below the game scene in the scrollable page.
+- Added safe-area-aware positioning for the management/driving HUD and brand overlay.
+- Increased the desktop gameplay viewport; bus assets and management systems remain under active development.
