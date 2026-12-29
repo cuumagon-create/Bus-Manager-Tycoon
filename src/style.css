@@ -61,3 +61,10 @@
 }
 @media(max-width:380px){.brand-sub{display:none}.profile span{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(min-width:801px){.hero-scene{min-height:520px;height:min(68vh,760px)}.hero{min-height:560px}}
+
+
+/* 0.15.0 — vehicle utility controls */
+.drive-utilities{position:absolute;top:62px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;max-width:calc(100% - 150px)}
+.drive-utilities button{border:1px solid #ffffff70;border-radius:8px;background:#071b16e8;color:#f3e4c7;padding:9px 10px;font:800 8px 'DM Sans';letter-spacing:.45px;white-space:nowrap;touch-action:manipulation}
+.drive-utilities button.selected,.drive-utilities button[aria-pressed="true"]{background:linear-gradient(145deg,#9b7135,#513817);border-color:#f3d18d;color:#fff4dc;box-shadow:0 0 12px #e2b45a55}
+@media(max-width:600px){.drive-utilities{top:51px;left:50%;gap:4px;max-width:calc(100% - 112px)}.drive-utilities button{padding:8px 6px;font-size:7px;letter-spacing:0}.drive-speed{top:105px}}
