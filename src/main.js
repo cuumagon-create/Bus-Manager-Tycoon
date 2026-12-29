@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createTerminalWorld } from './world-upgrade.js';
+import { getSeatCapacity, INITIAL_BIG_BUS_AKAP } from './fleet-catalog.js';
 
 // --- Bus Manager Tycoon: upgraded Indonesian terminal scene ---
 const canvas = document.querySelector('#busScene');
@@ -58,6 +59,19 @@ const fill = new THREE.DirectionalLight(0x86b7d0, .85); fill.position.set(-12,8,
 const mat=(color,metalness=0,roughness=.55)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
 const box=(parent,w,h,d,material,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
 const cylinder=(parent,rt,rb,h,material,x,y,z,segments=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;};
+const roundedPanel=(parent,w,h,r,material,x,y,z,orientation='side',side=1)=>{
+ const shape=new THREE.Shape();
+ shape.moveTo(-w/2+r,-h/2);shape.lineTo(w/2-r,-h/2);
+ shape.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);
+ shape.lineTo(w/2,h/2-r);shape.quadraticCurveTo(w/2,h/2,w/2-r,h/2);
+ shape.lineTo(-w/2+r,h/2);shape.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);
+ shape.lineTo(-w/2,-h/2+r);shape.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);
+ const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape,8),material);
+ mesh.position.set(x,y,z);
+ if(orientation==='side'&&side<0)mesh.rotation.y=Math.PI;
+ if(orientation==='front')mesh.rotation.y=Math.PI/2;
+ mesh.castShadow=false;parent.add(mesh);return mesh;
+};
 
 // Ground, terminal apron and marked bus bays
 const groundMaterial=mat(0x293c32,0,.96);groundMaterial.map=asphaltTexture;groundMaterial.roughnessMap=asphaltTexture;groundMaterial.envMapIntensity=.25;
@@ -263,9 +277,8 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  box(g,6.95,.08,2.39,lower,-.05,.78,0);
  // Front/rear caps and large panoramic windscreen
  box(g,.16,1.28,2.2,body,3.72,1.55,0);
- const windshield=box(g,.10,profile.doubleDeck?.88:1.08,2.08,glass,3.77,2.48,0);
- windshield.rotation.z=profile.frontTilt;
- if(profile.doubleDeck){const upperWindshield=box(g,.10,.68,2.08,glass,3.77,3.61,0);upperWindshield.rotation.z=profile.frontTilt;}
+ roundedPanel(g,2.08,profile.doubleDeck?.88:1.08,.16,glass,3.825,2.48,0,'front');
+ if(profile.doubleDeck)roundedPanel(g,2.08,.68,.12,glass,3.825,3.61,0,'front');
  box(g,.12,.13,2.24,lower,3.82,3.08,0);
  // Illuminated route display, shaped badge and layered front fascia details.
  const destinationCanvas=document.createElement('canvas');
@@ -292,18 +305,18 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   const wiper=box(g,.035,.025,.62,chrome,3.835,2.02,z);
   wiper.rotation.x=(z<0?-.08:.08);
  }
- box(g,.10,.95,2.1,glass,-3.72,2.45,0);
- if(profile.doubleDeck){const rearUpper=box(g,.10,.68,1.92,glass,-3.73,3.53,0);rearUpper.rotation.z=-.04;}
+ roundedPanel(g,2.1,.95,.14,glass,-3.775,2.45,0,'front');
+ if(profile.doubleDeck)roundedPanel(g,1.92,.68,.12,glass,-3.785,3.53,0,'front');
  // Side passenger windows, pillars, luggage doors and side mirrors
  for(const side of [-1,1]){
   const z=side*1.105;
   for(let x=-3.05;x<=2.45;x+=profile.windowStep){
-   box(g,profile.windowW,profile.windowH,.035,glass,x,profile.windowY,z);
+   roundedPanel(g,profile.windowW,profile.windowH,.075,glass,x,profile.windowY,z,'side',side);
    box(g,.045,profile.windowH+.11,.055,chrome,x+profile.windowW/2-.02,profile.windowY,z+side*.025);
   }
   if(profile.doubleDeck){
    for(let x=-3.05;x<=2.45;x+=.91){
-    box(g,.78,.62,.04,glass,x,3.52,z);
+    roundedPanel(g,.78,.62,.07,glass,x,3.52,z,'side',side);
     box(g,.045,.72,.055,chrome,x+.39,3.52,z+side*.025);
    }
    box(g,6.55,.075,.045,trim,-.02,3.02,side*1.12);
@@ -616,7 +629,7 @@ function animate(){
 animate();
 
 // --- Local prototype simulation (server-authoritative multiplayer comes later) ---
-const seed={balance:2500000000,fleet:3,drivers:4,facilityLevel:1,passengers:184,day:1,hour:8,minute:0,auto:true,earned:0,spent:0,routes:[{from:'Surabaya',to:'Malang',fare:85000,minutes:150,bus:1,load:34,service:'Reguler'},{from:'Surabaya',to:'Solo',fare:165000,minutes:345,bus:2,load:28,service:'Executive'}]};
+const seed={balance:2500000000,fleet:3,drivers:4,facilityLevel:1,passengers:184,day:1,hour:8,minute:0,auto:true,earned:0,spent:0,leadCoach:INITIAL_BIG_BUS_AKAP,routes:[{from:'Surabaya',to:'Malang',fare:85000,minutes:150,bus:1,load:34,service:'Reguler',capacity:59},{from:'Surabaya',to:'Solo',fare:165000,minutes:345,bus:2,load:28,service:'Executive',capacity:48}]};
 let state={...seed};
 try{const saved=JSON.parse(localStorage.getItem('bmt-save-v04')||localStorage.getItem('bmt-save-v03')||localStorage.getItem('bmt-save-v02')||'null');if(saved)state={...seed,...saved};}catch{}
 const moneyEl=document.querySelector('#money'),fleetEl=document.querySelector('#fleetCount'),passEl=document.querySelector('#passengers'),toast=document.querySelector('#toast');
@@ -654,7 +667,7 @@ function processOperations(){
   if(state.routeNextDeparture[key]===undefined)state.routeNextDeparture[key]=now;
   const busy=state.activeTrips.some(t=>String(t.bus)===key);
   if(!busy&&now>=state.routeNextDeparture[key]){
-   const capacity=route.service==='Luxury'?24:route.service==='Super Executive'?30:route.service==='Executive'?36:45;
+   const capacity=route.capacity||getSeatCapacity(route.service);
    const demand=0.68+Math.random()*0.27;
    const load=Math.max(8,Math.round(capacity*demand));
    const trip={bus:Number(route.bus)||i+1,from:route.from,to:route.to,fare:route.fare,minutes:route.minutes,load,arrivalAt:now+route.minutes};
