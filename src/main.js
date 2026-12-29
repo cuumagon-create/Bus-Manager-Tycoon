@@ -94,10 +94,6 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
   [-3.88,.82,2.30,2.78],[-3.78,1.00,2.86,3.08],[-3.52,1.105,2.96,3.15],
   [3.18,1.105,2.96,3.15],[3.52,1.08,2.90,3.10],[3.78,.98,2.62,2.98],[3.88,.84,2.05,2.62]
  ];
- const ring=[
-  [.62,-.82],[.62,.82],[.70,1],[.88,1],[.0,0],[.0,0],
-  [.0,0],[.0,0],[.0,0],[.0,0],[.0,0],[.70,-1]
- ];
  const shellPositions=[],shellIndices=[];
  for(const [x,width,shoulder,roof] of shellStations){
   const points=[
@@ -112,7 +108,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
  for(let s=0;s<shellStations.length-1;s++){
   for(let j=0;j<ringSize;j++){
    const a=s*ringSize+j,b=s*ringSize+(j+1)%ringSize,c=(s+1)*ringSize+(j+1)%ringSize,d=(s+1)*ringSize+j;
-   shellIndices.push(a,b,d,b,c,d);
+   shellIndices.push(a,d,b,b,d,c);
   }
  }
  const shellGeometry=new THREE.BufferGeometry();
