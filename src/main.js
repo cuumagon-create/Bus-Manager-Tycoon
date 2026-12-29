@@ -398,21 +398,19 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   const wiper=box(g,.035,.025,.62,chrome,3.835,2.02,z);
   wiper.rotation.x=(z<0?-.08:.08);
  }
- // Front and rear panoramic glazing sits inside a recessed rubber seal.
+ // Recessed rubber perimeter follows the original panoramic front glass.
+ // Keep the single glazing layer: duplicate overlapping panes cause z-fighting.
  curvedWindshield(g,2.22,1.07,windowGasket,3.80,2.45,0,1);
- curvedWindshield(g,2.1,.95,glass,3.83,2.45,0,1);
- curvedWindshield(g,2.22,1.07,windowGasket,-3.80,2.45,0,-1);
- curvedWindshield(g,2.1,.95,glass,-3.83,2.45,0,-1);
- if(profile.doubleDeck){
-  curvedWindshield(g,2.04,.78,windowGasket,3.77,3.53,0,1);
-  curvedWindshield(g,1.92,.68,glass,3.80,3.53,0,1);
-  curvedWindshield(g,2.04,.78,windowGasket,-3.77,3.53,0,-1);
-  curvedWindshield(g,1.92,.68,glass,-3.80,3.53,0,-1);
- }
- // Small stainless wiper pivots anchor each blade to the lower windscreen edge.
+ if(profile.doubleDeck)roundedPanel(g,2.18,.78,.10,windowGasket,3.79,3.61,0,'front');
+ // Stainless wiper pivots and slim blades sit along the lower windscreen edge.
  for(const z of [-.58,.58]){
   const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.04,16),chrome);
-  pivot.rotation.z=Math.PI/2;pivot.position.set(3.87,2.02,z);g.add(pivot);
+  pivot.rotation.z=Math.PI/2;pivot.position.set(3.875,2.02,z);g.add(pivot);
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.018,.024,.34,8),chrome);
+  arm.rotation.x=Math.PI/2;
+  arm.position.set(3.88,2.035,z+(z<0?.08:-.08));g.add(arm);
+  const blade=box(g,.035,.025,.58,rubber,3.89,2.055,z);
+  blade.rotation.x=z<0?-.035:.035;
  }
  // Side passenger windows, pillars, luggage doors and side mirrors
  for(const side of [-1,1]){
