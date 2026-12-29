@@ -469,14 +469,57 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   box(g,.10,.12,.36,mat(0x8a2420),3.86,1.27,z);
  }
  box(g,.18,.16,2.45,chrome,3.82,.72,0);
- // Rear engine grille, tail-light clusters and bumper trim.
- box(g,.10,.88,1.35,lower,-3.86,2.08,0);
- for(let y=1.72;y<=2.42;y+=.14) box(g,.035,.035,1.18,chrome,-3.92,y,0);
- for(const z of [-.82,.82]){
-  box(g,.12,.48,.26,mat(0x9d2925),-3.91,1.62,z);
-  box(g,.13,.13,.28,lamp,-3.92,2.02,z);
-  box(g,.16,.13,.42,chrome,-3.88,.72,z);
+ // Rear coach fascia: panoramic rear glass, demister lines, service grille,
+ // layered LED tail lamps, registration plate and full-width impact bumper.
+ const rearGasket=mat(0x101819,.18,.38);
+ const rearGlass=new THREE.MeshPhysicalMaterial({color:0x152b31,metalness:.28,roughness:.12,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide});
+ roundedPanel(g,1.72,1.02,.11,rearGasket,-3.91,2.62,0,'back');
+ roundedPanel(g,1.58,.88,.085,rearGlass,-3.935,2.62,0,'back');
+ for(let y=2.24;y<=2.98;y+=.105) box(g,.018,.012,1.48,mat(0x82918e,.45,.42),-3.951,y,0);
+ box(g,.045,.055,1.84,chrome,-3.945,2.045,0);
+ // Ventilation slats are recessed into the lower engine-service door.
+ roundedPanel(g,1.62,.63,.075,lower,-3.92,1.48,0,'back');
+ for(let y=1.23;y<=1.75;y+=.105){
+  box(g,.035,.026,1.38,chrome,-3.95,y,0);
  }
+ for(const z of [-.94,.94]){
+  box(g,.075,.78,.34,lower,-3.945,1.63,z);
+  const redLens=new THREE.MeshPhysicalMaterial({color:0x9d171c,emissive:0x4a0508,emissiveIntensity:.22,roughness:.22,clearcoat:1});
+  const amberLens=new THREE.MeshPhysicalMaterial({color:0xff8a22,emissive:0x5a2100,emissiveIntensity:.18,roughness:.2,clearcoat:1});
+  const reverseLens=new THREE.MeshPhysicalMaterial({color:0xdce8df,emissive:0x27332d,emissiveIntensity:.08,roughness:.16,clearcoat:1});
+  for(const [y,h,material] of [[1.88,.18,redLens],[1.64,.16,amberLens],[1.42,.14,redLens],[1.22,.12,reverseLens]]){
+   roundedPanel(g,.24,h,.035,material,-3.99,y,z,'back');
+  }
+  box(g,.035,.82,.39,chrome,-3.955,1.63,z);
+ }
+ box(g,.045,.11,1.68,trim,-3.96,.99,0);
+ box(g,.12,.24,2.38,lower,-3.89,.61,0);
+ box(g,.08,.055,2.25,chrome,-3.96,.72,0);
+ // Rear company name and illuminated route/registration panels.
+ const rearTextCanvas=document.createElement('canvas');
+ rearTextCanvas.width=768;rearTextCanvas.height=192;
+ const rearTextCtx=rearTextCanvas.getContext('2d');
+ rearTextCtx.fillStyle='#101b18';rearTextCtx.fillRect(0,0,768,192);
+ rearTextCtx.strokeStyle='#d6ad62';rearTextCtx.lineWidth=8;rearTextCtx.strokeRect(8,8,752,176);
+ rearTextCtx.textAlign='center';rearTextCtx.fillStyle='#f3e4c2';
+ rearTextCtx.font='900 58px Arial';rearTextCtx.fillText('KEPENG TRANS',384,82);
+ rearTextCtx.fillStyle='#d6ad62';rearTextCtx.font='700 30px Arial';
+ rearTextCtx.fillText('SURABAYA  •  MALANG',384,139);
+ const rearTextTexture=new THREE.CanvasTexture(rearTextCanvas);
+ rearTextTexture.colorSpace=THREE.SRGBColorSpace;
+ const rearBrand=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.29),new THREE.MeshBasicMaterial({map:rearTextTexture}));
+ rearBrand.rotation.y=-Math.PI/2;rearBrand.position.set(-3.982,3.28,0);g.add(rearBrand);
+ const plateCanvas=document.createElement('canvas');
+ plateCanvas.width=512;plateCanvas.height=160;
+ const plateCtx=plateCanvas.getContext('2d');
+ plateCtx.fillStyle='#e6e6df';plateCtx.fillRect(0,0,512,160);
+ plateCtx.strokeStyle='#171d1b';plateCtx.lineWidth=12;plateCtx.strokeRect(6,6,500,148);
+ plateCtx.fillStyle='#111';plateCtx.font='900 82px Arial';plateCtx.textAlign='center';
+ plateCtx.fillText('W 7012 KT',256,105);
+ const plateTexture=new THREE.CanvasTexture(plateCanvas);
+ plateTexture.colorSpace=THREE.SRGBColorSpace;
+ const plate=new THREE.Mesh(new THREE.PlaneGeometry(.58,.18),new THREE.MeshBasicMaterial({map:plateTexture}));
+ plate.rotation.y=-Math.PI/2;plate.position.set(-3.995,.91,0);g.add(plate);
  // Wheel assemblies: tire, rim, hub and lug nuts share one pivot so the
  // complete wheel rotates together instead of leaving a stationary hub.
  const wheelAssemblies=[];
