@@ -323,6 +323,56 @@ export function createTerminalWorld(THREERef, scene, helpers) {
     const light=new THREE.PointLight(0xffdca2,1.2,13,2);light.position.set(.45,5.35,0);post.add(light);
   }
 
+
+  // Boarding zone: tactile paving, illuminated bay markers and passenger
+  // guidance rails make the coach interface read as a working Indonesian terminal.
+  const tactileMat = mat(0xb7aa88, 0, .86);
+  const railMat = mat(0x8b958d, .72, .28);
+  const markerGlow = new THREE.MeshBasicMaterial({ color: 0xffd58a });
+  for (let gate = 0; gate < 5; gate++) {
+    const gx = -10 + gate * 4.2;
+    // Raised tactile strip at the passenger edge, with repeated warning studs.
+    addBox(scene, 2.9, .025, .34, tactileMat, gx, .205, -2.72);
+    for (let stud = -5; stud <= 5; stud++) {
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .025, 8), shared.gold);
+      dot.position.set(gx + stud * .22, .232, -2.72);
+      scene.add(dot);
+    }
+    // Stainless queue rails guide passengers toward each boarding point.
+    for (const side of [-1, 1]) {
+      const railX = gx + side * 1.18;
+      for (const rz of [-4.0, -3.25, -2.5]) {
+        cylinder(scene, .035, .035, .92, railMat, railX, .46, rz, 10);
+      }
+      addBeamBetween(scene, [railX, .83, -4.0], [railX, .83, -2.5], .025, railMat);
+      cylinder(scene, .065, .065, .055, markerGlow, railX, .94, -4.0, 10);
+      cylinder(scene, .065, .065, .055, markerGlow, railX, .94, -2.5, 10);
+    }
+    // Low-profile amber docking lights along the bus stopping line.
+    for (const side of [-1, 1]) {
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(.24, .055, .12), markerGlow);
+      lamp.position.set(gx + side * 1.42, .24, -1.98);
+      scene.add(lamp);
+    }
+  }
+  // Luggage trolleys beside the waiting hall; deliberately static and low-poly.
+  const trolleyFrame = mat(0x9da7a0, .72, .3);
+  const trolleyBag = mat(0x394d58, .08, .72);
+  for (let cart = 0; cart < 3; cart++) {
+    const cx = -15.1 + cart * 1.05;
+    addBox(scene, .72, .055, .48, trolleyFrame, cx, .22, -6.95);
+    addBox(scene, .055, .72, .055, trolleyFrame, cx - .31, .58, -6.95);
+    addBox(scene, .055, .72, .055, trolleyFrame, cx + .31, .58, -6.95);
+    addBox(scene, .56, .48, .38, trolleyBag, cx, .57, -6.95);
+    for (const side of [-1, 1]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.105, .105, .075, 12), shared.rubber);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(cx + side * .25, .12, -6.95);
+      scene.add(wheel);
+    }
+    addBeamBetween(scene, [cx, .64, -6.72], [cx, .95, -6.35], .025, trolleyFrame);
+  }
+
   return {
     update(dt, elapsed) {
       for(const item of traffic){
