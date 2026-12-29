@@ -398,13 +398,21 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   const wiper=box(g,.035,.025,.62,chrome,3.835,2.02,z);
   wiper.rotation.x=(z<0?-.08:.08);
  }
- // Front panoramic windscreen follows the coach nose rake; the rear glass
- // remains separate at the opposite end of the shell.
+ // Front and rear panoramic glazing sits inside a recessed rubber seal.
+ curvedWindshield(g,2.22,1.07,windowGasket,3.80,2.45,0,1);
  curvedWindshield(g,2.1,.95,glass,3.83,2.45,0,1);
+ curvedWindshield(g,2.22,1.07,windowGasket,-3.80,2.45,0,-1);
  curvedWindshield(g,2.1,.95,glass,-3.83,2.45,0,-1);
  if(profile.doubleDeck){
+  curvedWindshield(g,2.04,.78,windowGasket,3.77,3.53,0,1);
   curvedWindshield(g,1.92,.68,glass,3.80,3.53,0,1);
+  curvedWindshield(g,2.04,.78,windowGasket,-3.77,3.53,0,-1);
   curvedWindshield(g,1.92,.68,glass,-3.80,3.53,0,-1);
+ }
+ // Small stainless wiper pivots anchor each blade to the lower windscreen edge.
+ for(const z of [-.58,.58]){
+  const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.04,16),chrome);
+  pivot.rotation.z=Math.PI/2;pivot.position.set(3.87,2.02,z);g.add(pivot);
  }
  // Side passenger windows, pillars, luggage doors and side mirrors
  for(const side of [-1,1]){
