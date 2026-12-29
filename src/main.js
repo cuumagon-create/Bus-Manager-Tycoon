@@ -330,7 +330,8 @@ function animate(){
  if(driveState.active){
   // Brake input takes priority over throttle; acceleration and braking have distinct rates.
   const targetSpeed=(driveState.handbrake||driveState.brake)?0:(driveState.forward?(driveState.reverse?-7:22):0);
-  const rate=Math.abs(targetSpeed)>Math.abs(driveState.speed)?2.8:(driveState.handbrake?16:(driveState.brake?8:1.35));
+  const changingDirection=targetSpeed*driveState.speed<0;
+  const rate=changingDirection?8:(Math.abs(targetSpeed)>Math.abs(driveState.speed)?2.8:(driveState.handbrake?16:(driveState.brake?8:1.35)));
   const speedStep=rate*dt;
   driveState.speed+=THREE.MathUtils.clamp(targetSpeed-driveState.speed,-speedStep,speedStep);
   if(Math.abs(driveState.speed)>.12){
