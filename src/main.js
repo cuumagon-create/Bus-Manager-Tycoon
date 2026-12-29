@@ -428,6 +428,26 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
    box(g,.025,.32,.014,seatPiping,x-.13,1.78,z+side*.071);
   }
  }
+ // Executive cabin ceiling, warm indirect lighting and overhead luggage racks.
+ // Kept low-profile so the fittings remain visible through the passenger glazing.
+ const cabinCeiling=mat(0x343a35,.04,.82),rackShell=mat(0x777b70,.34,.58),rackInset=mat(0x1c2522,.18,.58);
+ box(g,6.05,.075,1.72,cabinCeiling,-.08,2.76,0);
+ for(const side of [-1,1]){
+  box(g,5.72,.045,.055,mat(0xe5c58b,.08,.32),-.08,2.69,side*.77);
+  box(g,5.82,.075,.28,rackShell,-.08,2.42,side*.86);
+  box(g,5.62,.035,.22,rackInset,-.08,2.475,side*.86);
+  for(let support=0;support<8;support++){
+   const x=-2.72+support*.75;
+   const bracket=box(g,.045,.22,.055,chrome,x,2.55,side*.91);
+   bracket.rotation.z=-.18;
+  }
+  // Continuous handrail below the rack and small reading-light housings.
+  box(g,5.65,.035,.035,chrome,-.08,2.29,side*.72);
+  for(let light=0;light<5;light++){
+   const x=-2.35+light*1.12;
+   box(g,.22,.025,.07,mat(0xffe0a0,.05,.24),x,2.66,side*.48);
+  }
+ }
  // Driver cockpit: sculpted dash, instrument binnacle, steering wheel and seat.
  const dashMat=mat(0x202a28,.22,.48),dashTrim=mat(0x87938d,.48,.34);
  box(g,.98,.17,1.92,dashMat,3.04,1.72,0);
