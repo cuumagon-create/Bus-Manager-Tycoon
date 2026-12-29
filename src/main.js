@@ -546,12 +546,16 @@ document.querySelector('#driveHorn').addEventListener('pointerdown',()=>{
 });
 function setDriveMode(active){
  driveState.active=active;
+ document.body.classList.toggle('driving-mode',active);
  driveHud.classList.toggle('active',active);
  driveHud.setAttribute('aria-hidden',String(!active));
  driveToggle.textContent=active?'MODE MENGEMUDI':'MODE MANAJEMEN';
  driveToggle.setAttribute('aria-pressed',String(active));
  if(active){controls.target.copy(bus.position).add(new THREE.Vector3(0,1.4,0));camera.position.copy(bus.position).add(new THREE.Vector3(7.5,4.2,8.5));controls.update();}
  else{driveState.forward=false;driveState.reverse=false;driveState.brake=false;driveState.handbrake=false;driveState.steer=0;driveState.speed=0;updateGearButton();joystickKnob.style.transform='translate(0px, 0px)';driveSpeed.textContent='0';}
+ // Re-measure after the full-screen layout transition so the 3D viewport
+ // uses the entire safe-area-aware mobile display.
+ requestAnimationFrame(()=>{resize();});
 }
 driveToggle.addEventListener('click',()=>setDriveMode(!driveState.active));
 document.querySelector('#driveExit').addEventListener('click',()=>setDriveMode(false));
