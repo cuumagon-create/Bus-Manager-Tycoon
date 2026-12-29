@@ -16,10 +16,43 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
+// Image-based lighting: a procedural HDR-like sky reflection gives coach paint,
+// glass and metal trim believable highlights without a heavyweight HDR download.
+const envCanvas=document.createElement('canvas');envCanvas.width=1024;envCanvas.height=512;
+const envCtx=envCanvas.getContext('2d');
+const skyGradient=envCtx.createLinearGradient(0,0,0,512);
+skyGradient.addColorStop(0,'#35566b');skyGradient.addColorStop(.42,'#9ab6bd');
+skyGradient.addColorStop(.58,'#d8c9a7');skyGradient.addColorStop(1,'#5b6257');
+envCtx.fillStyle=skyGradient;envCtx.fillRect(0,0,1024,512);
+for(let i=0;i<18;i++){
+ const x=(i*173+61)%1024,y=65+(i%5)*35;
+ const cloud=envCtx.createRadialGradient(x,y,4,x,y,65+(i%3)*18);
+ cloud.addColorStop(0,'rgba(255,255,255,.25)');cloud.addColorStop(1,'rgba(255,255,255,0)');
+ envCtx.fillStyle=cloud;envCtx.fillRect(x-90,y-50,180,100);
+}
+const sunGlow=envCtx.createRadialGradient(730,145,3,730,145,115);
+sunGlow.addColorStop(0,'rgba(255,238,198,.95)');sunGlow.addColorStop(.12,'rgba(255,229,176,.35)');sunGlow.addColorStop(1,'rgba(255,229,176,0)');
+envCtx.fillStyle=sunGlow;envCtx.fillRect(600,20,260,250);
+const environment=new THREE.CanvasTexture(envCanvas);
+environment.mapping=THREE.EquirectangularReflectionMapping;
+environment.colorSpace=THREE.SRGBColorSpace;
+scene.environment=environment;
+// Fine asphalt grain and subtle aggregate variation, generated locally for fast loading.
+const asphaltCanvas=document.createElement('canvas');asphaltCanvas.width=512;asphaltCanvas.height=512;
+const asphaltCtx=asphaltCanvas.getContext('2d');
+asphaltCtx.fillStyle='#343a38';asphaltCtx.fillRect(0,0,512,512);
+for(let i=0;i<24000;i++){
+ const v=70+Math.floor(Math.random()*70);asphaltCtx.fillStyle='rgba('+v+','+v+','+v+','+(Math.random()*.18)+')';
+ const size=Math.random()*2.1+.25;asphaltCtx.fillRect(Math.random()*512,Math.random()*512,size,size);
+}
+const asphaltTexture=new THREE.CanvasTexture(asphaltCanvas);
+asphaltTexture.wrapS=asphaltTexture.wrapT=THREE.RepeatWrapping;
+asphaltTexture.repeat.set(18,18);asphaltTexture.colorSpace=THREE.SRGBColorSpace;
+asphaltTexture.anisotropy=4;
 scene.add(new THREE.HemisphereLight(0xd9eee7, 0x263329, 1.8));
 const sun = new THREE.DirectionalLight(0xffe5bd, 3.0);
 sun.position.set(12, 20, 10); sun.castShadow = true;
-sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-28; sun.shadow.camera.right=28; sun.shadow.camera.top=28; sun.shadow.camera.bottom=-28;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=4; sun.shadow.camera.left=-28; sun.shadow.camera.right=28; sun.shadow.camera.top=28; sun.shadow.camera.bottom=-28;
 scene.add(sun);
 const fill = new THREE.DirectionalLight(0x86b7d0, .85); fill.position.set(-12,8,-12); scene.add(fill);
 const mat=(color,metalness=0,roughness=.55)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
@@ -27,7 +60,8 @@ const box=(parent,w,h,d,material,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGe
 const cylinder=(parent,rt,rb,h,material,x,y,z,segments=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;};
 
 // Ground, terminal apron and marked bus bays
-const ground= new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x293c32,0,.96));
+const groundMaterial=mat(0x293c32,0,.96);groundMaterial.map=asphaltTexture;groundMaterial.roughnessMap=asphaltTexture;groundMaterial.envMapIntensity=.25;
+const ground= new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMaterial);
 ground.rotation.x=-Math.PI/2; ground.position.y=-.12; ground.receiveShadow=true; scene.add(ground);
 const asphalt=mat(0x252d2c,0,.92), concrete=mat(0x9a9b8d,0,.92), cream=mat(0xd9cba9,0,.72);
 box(scene,54,.12,20,asphalt,0,-.015,-9);
@@ -194,7 +228,7 @@ const COACH_PROFILES={
 function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,model='JETBUS 5 SHD'}={}){
  const profile=COACH_PROFILES[model]||COACH_PROFILES['JETBUS 5 SHD'];
  const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.setScalar(scale);g.userData.model=model;
- const body=mat(paint,.42,.28), lower=mat(0x202725,.25,.38), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.3,roughness:.13,clearcoat:1,clearcoatRoughness:.08}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.48,.28);
+ const body=mat(paint,.52,.24), lower=mat(0x202725,.28,.36), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.32,roughness:.105,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.35}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.58,.24);body.envMapIntensity=1.2;trim.envMapIntensity=1.1;
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
  // Smooth multi-section coach shell: rounded roof shoulders and tapered front/rear.
  // The ring-based surface removes the flat extruded slab look while staying mobile-friendly.
