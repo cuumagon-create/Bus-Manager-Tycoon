@@ -179,8 +179,41 @@ const routes=state.routes;
 function code(city){return city.slice(0,3).toUpperCase();}
 function renderRoutes(){const panel=document.querySelector('.route-panel');panel.querySelectorAll('.route-card').forEach(el=>el.remove());const count=panel.querySelector('.route-count');count.textContent=`${routes.length} TRAYEK AKTIF`;const button=document.querySelector('#newRoute');routes.forEach((r,i)=>{const card=document.createElement('div');card.className='route-card';card.innerHTML=`<div class="route-top"><span class="route-tag ${r.service==='Reguler'?'':'premium'}">${r.service.toUpperCase()}</span><span class="route-state">● OTOMATIS</span></div><div class="route-line"><strong>${code(r.from)}</strong><div class="route-track"><i></i><span>± ${Math.floor(r.minutes/60)} JAM ${String(r.minutes%60).padStart(2,'0')} MENIT</span></div><strong>${code(r.to)}</strong></div><div class="route-bottom"><span>${r.from} → ${r.to}</span><b>${rupiah(r.fare)} / kursi</b></div>`;panel.insertBefore(card,button);});}
 renderRoutes();
-function operateHour(){if(!routes.length)return;const route=routes[(state.hour+state.day)%routes.length];const gross=route.fare*route.load;const fuel=route.minutes*5200;const crew=route.minutes*1100;const efficiency=1-Math.max(0,state.facilityLevel-1)*.04;const net=gross-(fuel+crew)*efficiency;state.balance+=net;state.earned+=gross;state.spent+=(fuel+crew)*efficiency;state.passengers+=route.load;addActivity(`Bus ${String(route.bus).padStart(3,'0')} · ${route.from} — ${route.to}`,`Jadwal otomatis ${String(state.hour).padStart(2,'0')}:00 · ${route.load} penumpang`,rupiah(net),net<0);}
-function advanceClock(){if(!state.auto)return;state.minute+=10;if(state.minute>=60){state.minute=0;state.hour++;operateHour();if(state.hour>=24){state.hour=0;state.day++;const payroll=state.drivers*1200000;state.balance-=payroll;state.spent+=payroll;addActivity('Pembayaran gaji kru',`${state.drivers} sopir · Hari ${state.day}`,rupiah(payroll),true);}}updateUI();save();}
+// Schedule-based operations: buses depart, travel, then earn revenue on arrival.
+state.activeTrips=Array.isArray(state.activeTrips)?state.activeTrips:[];
+state.routeNextDeparture=state.routeNextDeparture&&typeof state.routeNextDeparture==='object'?state.routeNextDeparture:{};
+function simMinutes(){return state.day*1440+state.hour*60+state.minute;}
+function processOperations(){
+ const now=simMinutes();
+ // Complete trips whose travel time has elapsed.
+ const arriving=state.activeTrips.filter(t=>t.arrivalAt<=now);
+ state.activeTrips=state.activeTrips.filter(t=>t.arrivalAt>now);
+ for(const trip of arriving){
+  const gross=trip.fare*trip.load;
+  const fuel=trip.minutes*5200,crew=trip.minutes*1100;
+  const efficiency=1-Math.max(0,state.facilityLevel-1)*.04;
+  const net=gross-(fuel+crew)*efficiency;
+  state.balance+=net;state.earned+=gross;state.spent+=(fuel+crew)*efficiency;
+  state.passengers+=trip.load;
+  addActivity(`Bus ${String(trip.bus).padStart(3,'0')} tiba · ${trip.to}`,`${trip.from} — ${trip.to} · ${trip.load} penumpang`,rupiah(net),net<0);
+ }
+ // Dispatch a bus only when it is free and its route departure is due.
+ for(let i=0;i<routes.length;i++){
+  const route=routes[i],key=String(route.bus||i+1);
+  if(state.routeNextDeparture[key]===undefined)state.routeNextDeparture[key]=now;
+  const busy=state.activeTrips.some(t=>String(t.bus)===key);
+  if(!busy&&now>=state.routeNextDeparture[key]){
+   const capacity=route.service==='Luxury'?24:route.service==='Super Executive'?30:route.service==='Executive'?36:45;
+   const demand=0.68+Math.random()*0.27;
+   const load=Math.max(8,Math.round(capacity*demand));
+   const trip={bus:Number(route.bus)||i+1,from:route.from,to:route.to,fare:route.fare,minutes:route.minutes,load,arrivalAt:now+route.minutes};
+   state.activeTrips.push(trip);
+   state.routeNextDeparture[key]=now+Math.max(180,Math.round(route.minutes*1.25));
+   addActivity(`Bus ${String(trip.bus).padStart(3,'0')} berangkat`,`${route.from} — ${route.to} · ${load}/${capacity} kursi terisi`,`OTW ${Math.floor(route.minutes/60)}j ${route.minutes%60}m`);
+  }
+ }
+}
+function advanceClock(){if(!state.auto)return;state.minute+=10;if(state.minute>=60){state.minute=0;state.hour++;if(state.hour>=24){state.hour=0;state.day++;const payroll=state.drivers*1200000;state.balance-=payroll;state.spent+=payroll;addActivity('Pembayaran gaji kru',`${state.drivers} sopir · Hari ${state.day}`,rupiah(payroll),true);}}processOperations();updateUI();save();}
 setInterval(advanceClock,10000);
 updateUI();
 document.querySelector('#dispatchBtn').addEventListener('click',()=>{state.auto=!state.auto;updateUI();save();notify(state.auto?'Operasional otomatis dilanjutkan.':'Operasional otomatis dijeda.');document.querySelector('#dispatchBtn').innerHTML=state.auto?'JEDA OPERASIONAL <b>Ⅱ</b>':'LANJUTKAN OPERASIONAL <b>↗</b>';});
