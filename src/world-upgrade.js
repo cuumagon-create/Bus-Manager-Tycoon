@@ -290,6 +290,27 @@ export function createTerminalWorld(THREERef, scene, helpers) {
   makeTrafficVehicle('car',0x9a3029,25,13.8,1,6.1);
   makeTrafficVehicle('van',0xc6a34e,-10,17.2,-1,3.8);
 
+  // Working signal heads at the pedestrian crossing. Eastbound and westbound
+  // traffic share a safe green phase; all lenses are emissive but only the
+  // active aspect is illuminated at any moment.
+  const signalHeads=[];
+  const signalLensMaterials={
+    red:new THREE.MeshStandardMaterial({color:0x7a1717,emissive:0x000000,roughness:.24}),
+    amber:new THREE.MeshStandardMaterial({color:0x80501b,emissive:0x000000,roughness:.24}),
+    green:new THREE.MeshStandardMaterial({color:0x17633a,emissive:0x000000,roughness:.24})
+  };
+  for(const x of [-7.4,7.4]){
+    const pole=new THREE.Group();pole.position.set(x,0,x<0?10.65:19.55);scene.add(pole);
+    cylinder(pole,.085,.11,4.15,mat(0x39443f,.68,.28),0,2.075,0,12);
+    rounded(pole,.34,1.02,.29,shared.dark,0,3.55,0,.06);
+    const aspects=[];
+    for(const [index,key] of ['red','amber','green'].entries()){
+      const lens=new THREE.Mesh(new THREE.SphereGeometry(.105,14,12),signalLensMaterials[key]);
+      lens.position.set(0,3.87-index*.32,.16);pole.add(lens);aspects.push({key,material:signalLensMaterials[key]});
+    }
+    signalHeads.push(aspects);
+  }
+
   // Walkable terminal forecourt: articulated simple people with gait animation.
   function makeWalker(x,z,index,from,to,speed){
     const person=new THREE.Group();
@@ -375,12 +396,31 @@ export function createTerminalWorld(THREERef, scene, helpers) {
 
   return {
     update(dt, elapsed) {
+      const signalTime=elapsed%29;
+      const trafficPhase=signalTime<16?'green':signalTime<19?'amber':'red';
+      for(const head of signalHeads){
+        head.forEach(({key,material})=>{
+          const active=key===trafficPhase;
+          material.emissive.setHex(active?(key==='red'?0xff1717:key==='amber'?0xffa21a:0x19ff72):0x000000);
+          material.emissiveIntensity=active?1.8:.0;
+        });
+      }
       for(const item of traffic){
-        item.group.position.x += item.speed * item.direction * dt;
+        const x=item.group.position.x;
+        const stopLine=item.direction>0?-7.4:7.4;
+        const stoppingDistance=item.direction>0?stopLine-.9:stopLine+.9;
+        let movement=item.speed*item.direction*dt;
+        if(trafficPhase==='red'||trafficPhase==='amber'){
+          if(item.direction>0&&x<stoppingDistance&&x+movement>stoppingDistance) movement=stoppingDistance-x;
+          if(item.direction<0&&x>stoppingDistance&&x+movement<stoppingDistance) movement=stoppingDistance-x;
+          if(item.direction>0&&x>=stoppingDistance&&x<stopLine+1.2) movement=0;
+          if(item.direction<0&&x<=stoppingDistance&&x>stopLine-1.2) movement=0;
+        }
+        item.group.position.x+=movement;
         if(item.direction>0 && item.group.position.x>31) item.group.position.x=-31;
         if(item.direction<0 && item.group.position.x<-31) item.group.position.x=31;
         item.group.position.z=item.originZ+Math.sin(elapsed*1.4+item.speed)*.018;
-        item.wheels.forEach(wheel=>{wheel.rotation.z-=item.speed*item.direction*dt*2.8;});
+        item.wheels.forEach(wheel=>{wheel.rotation.z-=movement*2.8;});
       }
       for(const walker of walkers){
         const range=walker.to-walker.from;
