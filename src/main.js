@@ -430,9 +430,20 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   box(g,1.02,.10,.44,lower,3.08,1.08,side*1.14);
   box(g,.82,.025,.36,trim,3.08,1.14,side*1.16);
   for(const stepX of [2.78,3.38]) box(g,.08,.035,.34,chrome,stepX,.96,side*1.15);
-  // mirror arms and mirror heads
-  box(g,.12,.09,.55,chrome,3.45,2.85,side*1.28);
-  box(g,.18,.38,.12,lower,3.48,2.95,side*1.55);
+  // Aerodynamic touring-coach mirrors: swept support, deep black housing,
+  // reflective outer glass and a slim integrated amber repeater.
+  const mirrorArm=new THREE.Mesh(new THREE.CylinderGeometry(.032,.045,.48,10),chrome);
+  mirrorArm.rotation.x=Math.PI/2;
+  mirrorArm.position.set(3.46,2.87,side*1.40);
+  g.add(mirrorArm);
+  const mirrorBrace=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.28,10),lower);
+  mirrorBrace.rotation.set(Math.PI/2,0,-.34);
+  mirrorBrace.position.set(3.54,2.91,side*1.48);
+  g.add(mirrorBrace);
+  roundedPanel(g,.37,.51,.105,lower,3.57,2.99,side*1.60,'side',side);
+  const mirrorGlass=new THREE.MeshPhysicalMaterial({color:0x9eb8bb,metalness:.72,roughness:.16,clearcoat:1,clearcoatRoughness:.06});
+  roundedPanel(g,.275,.385,.075,mirrorGlass,3.57,3.00,side*1.615,'side',side);
+  box(g,.055,.07,.23,mat(0xffa13a,.15,.28),3.57,2.78,side*1.635);
   // side marker lamps
   for(const x of [-2.8,0,2.7]) box(g,.11,.12,.045,lamp,x,.98,side*1.2);
  }
