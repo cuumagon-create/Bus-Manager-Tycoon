@@ -516,7 +516,10 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   addDriverLimb(shoulder,elbow,.064,uniformMat);
   addDriverLimb(elbow,hand,.047,driverSkin);
   const palm=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),driverSkin);
-  palm.position.set(...hand);g.add(palm);
+  // Keep each hand attached to the steering rim so the driver's grip follows
+  // the wheel rotation instead of floating in a fixed world-space pose.
+  steeringWheel.attach(palm);
+  palm.position.set(-side*.16,.03,.005);
  }
  // Uniform collar and shoulder piping add a subtle fleet-driver detail.
  box(g,.16,.055,.16,uniformTrim,2.79,2.115,-.43);
