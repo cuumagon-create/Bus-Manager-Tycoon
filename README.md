@@ -24,3 +24,8 @@ This is a single-browser prototype. Save data is local to the browser/device. Au
 - Garage facility upgrades up to level 5.
 - Higher garage levels reduce simulated fuel and crew operating costs.
 - These systems are currently local prototype simulation features.
+
+## Build 0.4.1
+- Expanded the Indonesian terminal scene with marked bus bays, a covered passenger platform, ticket counters, lighting and tropical landscaping.
+- Reworked the coach model with passenger glazing, mirrors, front fascia, lamps, wheel hubs, roof air-conditioning and company livery details.
+- Added a second parked coach to the terminal scene.
