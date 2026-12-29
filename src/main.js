@@ -1081,11 +1081,15 @@ function animate(){
   const speedStep=rate*dt;
   driveState.speed+=THREE.MathUtils.clamp(targetSpeed-driveState.speed,-speedStep,speedStep);
   const longitudinalAccel=dt>0.0001?(driveState.speed-previousSpeed)/dt:0;
-  let yawRate=0;
+  let yawRate=0,effectiveSteerAngle=0;
   if(Math.abs(driveState.speed)>.12){
-   const steerAngle=driveState.steer*.42;
-   // Bicycle-model yaw rate: wheel angle, wheelbase and road speed determine the turn.
-   yawRate=driveState.speed*Math.tan(steerAngle)/9.2;
+   // Large coaches need a much smaller steering angle as road speed rises.
+   const speedAuthority=THREE.MathUtils.clamp(1-Math.abs(driveState.speed)/27,.12,1);
+   effectiveSteerAngle=driveState.steer*.42*speedAuthority;
+   // Cap lateral acceleration to keep high-speed turns stable and believable.
+   yawRate=driveState.speed*Math.tan(effectiveSteerAngle)/9.2;
+   const maxYawRate=1.55/Math.max(Math.abs(driveState.speed),1);
+   yawRate=THREE.MathUtils.clamp(yawRate,-maxYawRate,maxYawRate);
    bus.rotation.y-=yawRate*dt;
    const forward=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y);
    bus.position.addScaledVector(forward,driveState.speed*dt);
@@ -1112,7 +1116,7 @@ function animate(){
  bus.userData.wheels.forEach(w=>{
   w.rotation.z+=driveState.active?driveState.speed*dt*1.8:t*.0008;
   // Only the forward axle pivots into the turn; rear axles remain aligned.
-  const steeringAngle=w.position.x>2.5&&driveState.active?driveState.steer*.42:0;
+  const steeringAngle=w.position.x>2.5&&driveState.active?effectiveSteerAngle:0;
   w.rotation.y=THREE.MathUtils.damp(w.rotation.y,steeringAngle,9,dt);
  });
  if(bus.userData.steeringWheel){
