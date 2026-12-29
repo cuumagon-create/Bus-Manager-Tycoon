@@ -438,23 +438,29 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   box(g,.13,.13,.28,lamp,-3.92,2.02,z);
   box(g,.16,.13,.42,chrome,-3.88,.72,z);
  }
- // Wheel arches, tires, hubs and mudguards
+ // Wheel assemblies: tire, rim, hub and lug nuts share one pivot so the
+ // complete wheel rotates together instead of leaving a stationary hub.
+ const wheelAssemblies=[];
  for(const x of [-2.75,-1.75,2.75]){
   for(const side of [-1,1]){
    const z=side*1.19;
    archTrim(g,x,.55,side*1.215,side,.58,trim);
+   const wheel=new THREE.Group();
+   wheel.position.set(x,.55,z);g.add(wheel);wheelAssemblies.push(wheel);
    const tire=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.24,32),rubber);
-   tire.rotation.x=Math.PI/2;tire.position.set(x,.55,z);tire.castShadow=true;g.add(tire);
+   tire.rotation.x=Math.PI/2;tire.castShadow=true;wheel.add(tire);
+   const sidewall=new THREE.Mesh(new THREE.TorusGeometry(.405,.022,6,32),mat(0x171b1a,0,.82));
+   sidewall.position.z=side*.126;wheel.add(sidewall);
    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.255,24),chrome);
-   hub.rotation.x=Math.PI/2;hub.position.set(x,.55,z);g.add(hub);
+   hub.rotation.x=Math.PI/2;hub.position.z=side*.012;wheel.add(hub);
    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.27,16),trim);
-   cap.rotation.x=Math.PI/2;cap.position.set(x,.55,z);g.add(cap);
+   cap.rotation.x=Math.PI/2;cap.position.z=side*.02;wheel.add(cap);
    const rimRing=new THREE.Mesh(new THREE.TorusGeometry(.19,.018,6,24),trim);
-   rimRing.position.set(x,.55,side*1.325);g.add(rimRing);
+   rimRing.position.z=side*.137;wheel.add(rimRing);
    for(let bolt=0;bolt<8;bolt++){
     const a=bolt*Math.PI/4;
     const stud=new THREE.Mesh(new THREE.SphereGeometry(.022,8,6),chrome);
-    stud.position.set(x+Math.cos(a)*.145,.55+Math.sin(a)*.145,side*1.34);g.add(stud);
+    stud.position.set(Math.cos(a)*.145,Math.sin(a)*.145,side*.15);wheel.add(stud);
    }
    const arch=new THREE.Mesh(new THREE.TorusGeometry(.52,.055,8,24,Math.PI),lower);
    arch.rotation.z=Math.PI;arch.position.set(x,.55,side*1.205);g.add(arch);
@@ -501,8 +507,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   if(side<0)brand.rotation.y=Math.PI;
   g.add(brand);
  }
- g.userData.wheels=[];
- g.traverse(o=>{if(o.geometry&&o.geometry.type==='CylinderGeometry'&&o.geometry.parameters?.radiusTop===.49)g.userData.wheels.push(o);});
+ g.userData.wheels=wheelAssemblies;
  return g;
 }
 const bus=createCoach({paint:0xb68d4c,accent:0xe5bd70,position:[1,.02,3.2],scale:1,model:'JETBUS 5 SHD'});
