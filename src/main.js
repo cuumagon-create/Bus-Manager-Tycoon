@@ -402,6 +402,21 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
 }
 const bus=createCoach({paint:0xb68d4c,accent:0xe5bd70,position:[1,.02,3.2],scale:1,model:'JETBUS 5 SHD'});
 bus.rotation.y=-.22;
+// Coach lighting and signalling hardware for the driving mode.
+const headlightBeams=[];
+for(const side of [-1,1]){
+ const beam=new THREE.SpotLight(0xffe7b3,0,34,Math.PI/8,.42,1.4);
+ beam.position.set(3.82,1.52,side*.78);
+ beam.target.position.set(17,.3,side*1.4);
+ bus.add(beam);bus.add(beam.target);headlightBeams.push(beam);
+}
+const indicatorMaterial=new THREE.MeshStandardMaterial({color:0xff8a28,emissive:0xff6a12,emissiveIntensity:0,roughness:.35});
+const indicatorLamps=[];
+for(const x of [3.9,-3.92])for(const side of [-1,1]){
+ const lampMesh=new THREE.Mesh(new THREE.BoxGeometry(.1,.13,.22),indicatorMaterial.clone());
+ lampMesh.position.set(x,1.62,side*.96);bus.add(lampMesh);indicatorLamps.push({mesh:lampMesh,side});
+}
+const vehicleLights={headlights:false,indicator:'off'};
 // Hybrid driving: direct control of the lead coach.
 const driveState={active:false,forward:false,reverse:false,brake:false,handbrake:false,steer:0,speed:0};
 const driveHud=document.querySelector('#driveHud');
@@ -411,6 +426,42 @@ const reverseToggle=document.querySelector('#driveReverse');
 function updateGearButton(){reverseToggle.textContent=driveState.reverse?'GIGI R · MUNDUR':'GIGI D · MAJU';reverseToggle.setAttribute('aria-pressed',String(driveState.reverse));reverseToggle.classList.toggle('selected',driveState.reverse);}
 reverseToggle.addEventListener('click',()=>{driveState.reverse=!driveState.reverse;driveState.forward=false;updateGearButton();});
 updateGearButton();
+const lightsButton=document.querySelector('#driveLights');
+const leftIndicatorButton=document.querySelector('#driveIndicatorLeft');
+const rightIndicatorButton=document.querySelector('#driveIndicatorRight');
+lightsButton.addEventListener('click',()=>{
+ vehicleLights.headlights=!vehicleLights.headlights;
+ headlightBeams.forEach(light=>light.intensity=vehicleLights.headlights?3.2:0);
+ lightsButton.setAttribute('aria-pressed',String(vehicleLights.headlights));
+ lightsButton.classList.toggle('selected',vehicleLights.headlights);
+});
+function setIndicator(mode){
+ vehicleLights.indicator=vehicleLights.indicator===mode?'off':mode;
+ leftIndicatorButton.setAttribute('aria-pressed',String(vehicleLights.indicator==='left'));
+ rightIndicatorButton.setAttribute('aria-pressed',String(vehicleLights.indicator==='right'));
+ leftIndicatorButton.classList.toggle('selected',vehicleLights.indicator==='left');
+ rightIndicatorButton.classList.toggle('selected',vehicleLights.indicator==='right');
+}
+leftIndicatorButton.addEventListener('click',()=>setIndicator('left'));
+rightIndicatorButton.addEventListener('click',()=>setIndicator('right'));
+// A short two-tone horn cue; browser audio starts only after the player's tap.
+let hornContext=null;
+document.querySelector('#driveHorn').addEventListener('pointerdown',()=>{
+ try{
+  hornContext=hornContext||new (window.AudioContext||window.webkitAudioContext)();
+  if(hornContext.state==='suspended')hornContext.resume();
+  const now=hornContext.currentTime;
+  [392,494].forEach((frequency,index)=>{
+   const oscillator=hornContext.createOscillator(),gain=hornContext.createGain();
+   oscillator.type='sawtooth';oscillator.frequency.value=frequency;
+   gain.gain.setValueAtTime(.0001,now+index*.055);
+   gain.gain.exponentialRampToValueAtTime(.055,now+index*.055+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+.42);
+   oscillator.connect(gain);gain.connect(hornContext.destination);
+   oscillator.start(now+index*.055);oscillator.stop(now+.44);
+  });
+ }catch(error){console.warn('Horn audio unavailable',error);}
+});
 function setDriveMode(active){
  driveState.active=active;
  driveHud.classList.toggle('active',active);
@@ -524,6 +575,11 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  terminalWorld.update(dt,t);
+ const indicatorOn=Math.floor(t*2.2)%2===0;
+ indicatorLamps.forEach(({mesh,side})=>{
+  const active=indicatorOn&&(vehicleLights.indicator==='both'||vehicleLights.indicator=== (side<0?'left':'right'));
+  mesh.material.emissiveIntensity=active?2.8:0;
+ });
  const roadProgress=(roadCoach.userData.roadProgress+roadCoach.userData.roadSpeed*dt)%68;
  roadCoach.userData.roadProgress=roadProgress;
  roadCoach.position.x=-34+roadProgress;
