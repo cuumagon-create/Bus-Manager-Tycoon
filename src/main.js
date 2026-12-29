@@ -376,10 +376,44 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
    shellIndices.push(a,d,b,b,d,c);
   }
  }
+ // Alpha-cut the actual side shell behind passenger glazing. This creates
+ // real openings into the cabin instead of opaque painted panels behind glass.
+ const windowMaskCanvas=document.createElement('canvas');
+ windowMaskCanvas.width=1024;windowMaskCanvas.height=512;
+ const maskCtx=windowMaskCanvas.getContext('2d');
+ maskCtx.fillStyle='#ffffff';maskCtx.fillRect(0,0,windowMaskCanvas.width,windowMaskCanvas.height);
+ maskCtx.globalCompositeOperation='destination-out';
+ const maskRect=(x,y,w,h,r=8)=>{
+  const px=(x+4.1)/8.2*windowMaskCanvas.width;
+  const py=(4.5-(y+h/2))/4.5*windowMaskCanvas.height;
+  const pw=w/8.2*windowMaskCanvas.width,ph=h/4.5*windowMaskCanvas.height;
+  maskCtx.beginPath();maskCtx.roundRect(px,py,pw,ph,r);maskCtx.fill();
+ };
+ for(let x=-3.05;x<=2.45;x+=profile.windowStep)maskRect(x,profile.windowY,profile.windowW+.025,profile.windowH+.025,7);
+ // The entrance is a full-height glazed door with two separate leaves.
+ maskRect(2.82,2.15,.49,1.46,7);
+ maskRect(3.34,2.15,.49,1.46,7);
+ if(profile.doubleDeck){
+  for(let x=-3.05;x<=2.45;x+=.91)maskRect(x,3.52,.805,.65,7);
+ }
+ maskCtx.globalCompositeOperation='source-over';
+ const windowMaskTexture=new THREE.CanvasTexture(windowMaskCanvas);
+ windowMaskTexture.colorSpace=THREE.SRGBColorSpace;
+ windowMaskTexture.needsUpdate=true;
+ const shellMaterial=body.clone();
+ shellMaterial.map=windowMaskTexture;
+ shellMaterial.transparent=true;
+ shellMaterial.alphaTest=.5;
+ shellMaterial.depthWrite=true;
+ const shellUvs=[];
+ for(let i=0;i<shellPositions.length;i+=3){
+  shellUvs.push((shellPositions[i]+4.1)/8.2,shellPositions[i+1]/4.5);
+ }
  const shellGeometry=new THREE.BufferGeometry();
  shellGeometry.setAttribute('position',new THREE.Float32BufferAttribute(shellPositions,3));
+ shellGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(shellUvs,2));
  shellGeometry.setIndex(shellIndices);shellGeometry.computeVertexNormals();
- const shell=new THREE.Mesh(shellGeometry,body);
+ const shell=new THREE.Mesh(shellGeometry,shellMaterial);
  shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
  // Visible executive cabin: seat backs, headrests, cushions and centre aisle.
  const seatFabric=mat(0x4b3930,.08,.72),seatPiping=mat(0xc5a36c,.18,.55),cabinFloor=mat(0x282e2c,0,.88);
