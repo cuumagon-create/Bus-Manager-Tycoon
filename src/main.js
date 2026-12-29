@@ -112,7 +112,7 @@ for(let x=-9;x<=9;x+=3){
 for(const [x,z] of [[-7,1],[7,1],[-7,-3],[7,-3]]){
  const cone=new THREE.Mesh(new THREE.ConeGeometry(.22,.62,12),coneMat);
  cone.position.set(x,.31,z);cone.castShadow=true;scene.add(cone);
- cylinder(scene,.25,.25,.07,lower=>mat(0x222927),x,.035,z,12);
+ cylinder(scene,.25,.25,.07,mat(0x222927),x,.035,z,12);
 }
 
 // Coach construction: separate body, glazing, trim, mirrors, lights, wheels and roof equipment.
