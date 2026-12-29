@@ -103,7 +103,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
  profile.lineTo(-3.86,.92);
  profile.quadraticCurveTo(-3.86,.62,-3.72,.62);
  profile.closePath();
- const shellGeometry=new THREE.ExtrudeGeometry(profile,{depth:2.18,bevelEnabled:false,curveSegments:8});
+ const shellGeometry=new THREE.ExtrudeGeometry(profile,{depth:2.18,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.055,bevelThickness:.045,curveSegments:12});
  shellGeometry.translate(0,0,-1.09);
  const shell=new THREE.Mesh(shellGeometry,body);
  shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
@@ -115,6 +115,25 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
  const windshield=box(g,.10,1.08,2.08,glass,3.77,2.48,0);
  windshield.rotation.z=.105;
  box(g,.12,.13,2.24,lower,3.82,3.08,0);
+ // Illuminated route display, shaped badge and layered front fascia details.
+ const destinationCanvas=document.createElement('canvas');
+ destinationCanvas.width=512;destinationCanvas.height=128;
+ const destinationCtx=destinationCanvas.getContext('2d');
+ destinationCtx.fillStyle='#071411';destinationCtx.fillRect(0,0,512,128);
+ destinationCtx.fillStyle='#f2d18a';destinationCtx.font='900 48px Arial';
+ destinationCtx.textAlign='center';destinationCtx.fillText('SURABAYA  •  MALANG',256,80);
+ const destinationTexture=new THREE.CanvasTexture(destinationCanvas);
+ destinationTexture.colorSpace=THREE.SRGBColorSpace;
+ const destination=new THREE.Mesh(new THREE.PlaneGeometry(1.52,.32),new THREE.MeshBasicMaterial({map:destinationTexture}));
+ destination.rotation.y=Math.PI/2;destination.position.set(3.91,2.92,0);g.add(destination);
+ box(g,.045,.39,1.72,chrome,3.88,2.92,0);
+ const badge=new THREE.Mesh(new THREE.CircleGeometry(.13,24),trim);
+ badge.rotation.y=Math.PI/2;badge.position.set(3.91,1.17,0);g.add(badge);
+ // Lower fog lamps and sculpted bumper corner inserts.
+ for(const z of [-.96,.96]){
+  box(g,.10,.12,.22,lamp,3.88,.91,z);
+  box(g,.08,.24,.07,chrome,3.89,.78,z);
+ }
  // Distinctive upper destination panel and wipers on the front glass.
  box(g,.12,.25,1.58,lower,3.82,3.04,0);
  for(const z of [-.58,.58]){
@@ -147,6 +166,14 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
   box(g,.10,.12,.35,mat(0x8a2420),3.86,1.27,z);
  }
  box(g,.18,.16,2.45,chrome,3.82,.72,0);
+ // Rear engine grille, tail-light clusters and bumper trim.
+ box(g,.10,.88,1.35,lower,-3.86,2.08,0);
+ for(let y=1.72;y<=2.42;y+=.14) box(g,.035,.035,1.18,chrome,-3.92,y,0);
+ for(const z of [-.82,.82]){
+  box(g,.12,.48,.26,mat(0x9d2925),-3.91,1.62,z);
+  box(g,.13,.13,.28,lamp,-3.92,2.02,z);
+  box(g,.16,.13,.42,chrome,-3.88,.72,z);
+ }
  // Wheel arches, tires, hubs and mudguards
  for(const x of [-2.45,1.75,2.75]){
   for(const side of [-1,1]){
@@ -194,6 +221,12 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
   box(g,5.9,.18,.035,trim,-.05,1.42,side*1.19);
   box(g,5.6,.045,.04,chrome,-.1,1.27,side*1.2);
   box(g,6.1,.16,.04,lower,-.05,.83,side*1.19);
+  // Segmented luggage doors, recessed handles and reflective side marker strip.
+  for(const x of [-2.55,-1.15,.25,1.65]){
+   box(g,.018,.38,.028,chrome,x,.99,side*1.218);
+   box(g,.18,.025,.032,lower,x+.12,1.17,side*1.22);
+  }
+  box(g,5.7,.035,.035,mat(0xf0d38d,.25,.35),-.05,.68,side*1.22);
   for(const x of [-1.65,-.15,1.35]){
    box(g,.018,.42,.025,chrome,x,1.02,side*1.115);
   }
