@@ -111,3 +111,13 @@ body.driving-mode .pedal.handbrake{width:clamp(48px,14vw,58px);height:66px}
 }
 
 body.driving-mode .hero-copy{display:none!important}
+
+
+/* 0.62.0 — mobile chase-camera controls */
+.drive-camera-controls{position:absolute;z-index:6;top:104px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #d6ad6260;border-radius:10px;background:#071b16e8;pointer-events:auto;box-shadow:0 4px 14px #0006}
+.drive-camera-controls span{font:800 7px 'DM Sans';letter-spacing:1px;color:#d6ad62;margin:0 3px}
+.drive-camera-controls button{width:31px;height:30px;border:1px solid #ffffff45;border-radius:7px;background:#18352b;color:#f4e5c3;font:800 16px 'DM Sans';touch-action:manipulation}
+.drive-camera-controls button:active{background:#9b7135;color:#fff;transform:scale(.96)}
+body.driving-mode .drive-camera-controls{top:calc(env(safe-area-inset-top) + 104px)}
+@media(max-width:600px){.drive-camera-controls{top:146px;gap:4px;padding:5px 6px}.drive-camera-controls button{width:29px;height:28px;font-size:15px}.drive-camera-controls span{font-size:6px}}
+@media(orientation:landscape){body.driving-mode .drive-camera-controls{top:calc(env(safe-area-inset-top) + 62px);left:50%;}}
