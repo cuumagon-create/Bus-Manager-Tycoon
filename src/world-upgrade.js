@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 /**
  * Procedural terminal-world upgrade.
@@ -184,27 +185,48 @@ export function createTerminalWorld(THREERef, scene, helpers) {
   }
   [[-25,7,1.1],[25,7,1.1],[-29,-7,.9],[29,-7,.9],[-23,-25,1.2],[23,-25,1.2],[-15,22,.8],[15,22,.8]].forEach(v=>makeTree(...v));
 
-  // More complete Indonesian road vehicles with wheels, windows, lamps and bumpers.
+  // Road traffic uses bevelled coachwork rather than intersecting hard-edged boxes.
+  const rounded = (parent,w,h,d,material,x,y,z,r=.08) => {
+    const mesh=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,Math.min(r,w*.22,h*.22,d*.22)),material);
+    mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+  };
   function makeTrafficVehicle(type, color, x, z, direction, speed){
     const vehicle=new THREE.Group();
-    const bodyMat=mat(color,.22,.32);
+    const bodyMat=new THREE.MeshStandardMaterial({color,metalness:.48,roughness:.3});
     const length=type==='van'?3.8:3.15, height=type==='van'?1.65:1.35;
-    addBox(vehicle,length*.78,height*.55,1.52,bodyMat,0,.78,0);
-    addBox(vehicle,length*.42,height*.38,1.42,bodyMat,-.12,1.25,0);
-    const windows=mat(0x1c343a,.35,.16);
-    addBox(vehicle,length*.37,.48,1.45,windows,-.12,1.3,0);
-    addBox(vehicle,.12,.38,1.57,shared.white,length*.38,.72,0);
+    const glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.28,roughness:.14,clearcoat:1,clearcoatRoughness:.08});
+    const chrome=mat(0xb8bdb5,.78,.24);
+    // Lower sill, curved shoulder line and raised passenger cabin.
+    rounded(vehicle,length*.9,.56,1.48,bodyMat,0,.73,0,.16);
+    rounded(vehicle,length*.48,height*.43,1.36,bodyMat,-.12,1.18,0,.15);
+    rounded(vehicle,length*.39,.39,1.385,glass,-.12,1.22,0,.085);
+    // Individual side glazing keeps visible pillars between windows.
     for(const side of [-1,1]){
-      for(const wx of [-length*.27,length*.27]){
-        const tire=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.16,18),shared.rubber);
-        tire.rotation.x=Math.PI/2;tire.position.set(wx,.38,side*.76);vehicle.add(tire);
-        const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.17,14),shared.gold);
-        hub.rotation.x=Math.PI/2;hub.position.set(wx,.38,side*.76);vehicle.add(hub);
+      for(const wx of [-length*.22,-.12,length*.19]){
+        rounded(vehicle,type==='van'?.62:.52,.31,.025,glass,wx,1.23,side*.696,.045);
       }
-      addBox(vehicle,.18,.16,.045,mat(0xffe7b0,0,.25),length*.4,.8,side*.77);
-      addBox(vehicle,.18,.16,.045,mat(0xa52b25,0,.3),-length*.4,.8,side*.77);
+      // Wheel-arch lips, tyres and machined alloy hubs.
+      for(const wx of [-length*.29,length*.29]){
+        const arch=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,8,24,Math.PI),chrome);
+        arch.rotation.z=Math.PI;arch.position.set(wx,.43,side*.75);vehicle.add(arch);
+        const tire=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.19,24),shared.rubber);
+        tire.rotation.x=Math.PI/2;tire.position.set(wx,.39,side*.76);vehicle.add(tire);
+        const hub=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.195,20),chrome);
+        hub.rotation.x=Math.PI/2;hub.position.set(wx,.39,side*.76);vehicle.add(hub);
+        const cap=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.2,16),shared.dark);
+        cap.rotation.x=Math.PI/2;cap.position.set(wx,.39,side*.77);vehicle.add(cap);
+      }
+      rounded(vehicle,.28,.12,.035,mat(0xffe9b5,0,.22),length*.405,.78,side*.755,.035);
+      rounded(vehicle,.24,.1,.035,mat(0xa82c25,0,.3),-length*.405,.76,side*.755,.03);
+      rounded(vehicle,.32,.12,.05,chrome,.12,.67,side*.76,.025);
     }
-    addBox(vehicle,.13,.25,1.5,shared.dark,length*.42,.48,0);
+    // Front windscreen, grille, registration plate and rear bumper.
+    rounded(vehicle,.48,.38,1.39,glass,length*.16,1.24,0,.075);
+    rounded(vehicle,.12,.2,.94,shared.dark,length*.47,.62,0,.035);
+    for(let zline=-.3;zline<=.31;zline+=.15)
+      rounded(vehicle,.035,.025,.035,chrome,length*.505,.62,zline,.008);
+    rounded(vehicle,.045,.18,.72,shared.white,length*.505,.48,0,.02);
+    rounded(vehicle,.11,.18,1.42,chrome,-length*.47,.58,0,.025);
     vehicle.position.set(x,0,z);
     vehicle.rotation.y=direction>0?0:Math.PI;
     scene.add(vehicle);
