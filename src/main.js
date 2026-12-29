@@ -281,24 +281,47 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
  // Smooth multi-section coach shell: rounded roof shoulders and tapered front/rear.
  // The ring-based surface removes the flat extruded slab look while staying mobile-friendly.
+ // Sculpted coach shell: interpolate longitudinal stations and round each
+ // cross-section so the roof shoulders, beltline and lower skirt flow together.
  const shellStations=[
-  [-3.88,.82,profile.shoulder-.66,profile.roof-.37],[-3.78,1.00,profile.shoulder-.10,profile.roof-.07],[-3.52,1.105,profile.shoulder,profile.roof],
-  [3.18,1.105,profile.shoulder,profile.roof],[3.52,1.08,profile.shoulder-.06,profile.roof-.05],[3.78,.98,profile.shoulder-.34,profile.roof-.17],[3.88,.84,profile.shoulder-.91,profile.roof-.53]
+  [-3.92,.78,profile.shoulder-.72,profile.roof-.42],
+  [-3.82,.94,profile.shoulder-.28,profile.roof-.16],
+  [-3.58,1.075,profile.shoulder-.04,profile.roof-.035],
+  [-3.28,1.105,profile.shoulder,profile.roof],
+  [2.98,1.105,profile.shoulder,profile.roof],
+  [3.36,1.09,profile.shoulder-.025,profile.roof-.025],
+  [3.64,1.02,profile.shoulder-.20,profile.roof-.12],
+  [3.86,.86,profile.shoulder-.82,profile.roof-.48]
  ];
+ const sectionShape=[
+  [.60,-.78],[.60,.78],[.67,1],[.82,1],[profile.shoulder-.18,.985],
+  [profile.shoulder,.91],[profile.roof-.12,.78],[profile.roof,.56],
+  [profile.roof,-.56],[profile.roof-.12,-.78],[profile.shoulder,-.91],
+  [profile.shoulder-.18,-.985],[.82,-1],[.67,-1]
+ ];
+ const stationCurves=sectionShape.map((_,pointIndex)=>new THREE.CatmullRomCurve3(
+  shellStations.map(([x,width,shoulder,roof])=>{
+   const [y,zRatio]=sectionShape[pointIndex];
+   const normalizedY=y===profile.shoulder?shoulder:y===profile.roof?roof:
+    y===profile.shoulder-.18?shoulder-.18:y===profile.roof-.12?roof-.12:y;
+   return new THREE.Vector3(x,normalizedY,zRatio*width);
+  }),false,'catmullrom',.35
+ ));
+ const longitudinalSegments=36, crossSegments=28;
  const shellPositions=[],shellIndices=[];
- for(const [x,width,shoulder,roof] of shellStations){
-  const points=[
-   [.62,-width*.82],[.62,width*.82],[.70,width],[shoulder-.16,width],
-   [shoulder,width*.94],[roof-.12,width*.78],[roof,width*.58],
-   [roof,-width*.58],[roof-.12,-width*.78],[shoulder,-width*.94],
-   [shoulder-.16,-width],[.70,-width]
-  ];
-  for(const [y,z] of points)shellPositions.push(x,y,z);
+ for(let ix=0;ix<=longitudinalSegments;ix++){
+  const u=ix/longitudinalSegments;
+  const ringPoints=stationCurves.map(curve=>curve.getPoint(u));
+  const ringCurve=new THREE.CatmullRomCurve3(ringPoints,true,'catmullrom',.28);
+  for(let iz=0;iz<crossSegments;iz++){
+   const p=ringCurve.getPoint(iz/crossSegments);
+   shellPositions.push(p.x,p.y,p.z);
+  }
  }
- const ringSize=12;
- for(let s=0;s<shellStations.length-1;s++){
-  for(let j=0;j<ringSize;j++){
-   const a=s*ringSize+j,b=s*ringSize+(j+1)%ringSize,c=(s+1)*ringSize+(j+1)%ringSize,d=(s+1)*ringSize+j;
+ for(let ix=0;ix<longitudinalSegments;ix++){
+  for(let iz=0;iz<crossSegments;iz++){
+   const a=ix*crossSegments+iz,b=ix*crossSegments+(iz+1)%crossSegments;
+   const c=(ix+1)*crossSegments+(iz+1)%crossSegments,d=(ix+1)*crossSegments+iz;
    shellIndices.push(a,d,b,b,d,c);
   }
  }
