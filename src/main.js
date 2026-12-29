@@ -463,15 +463,22 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  // Steering column and thick three-spoke steering wheel.
  const steeringColumn=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.36,12),chrome);
  steeringColumn.rotation.z=Math.PI/2;steeringColumn.position.set(3.28,1.91,-.42);g.add(steeringColumn);
- const steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.235,.035,10,32),rubber);
- steeringWheel.rotation.y=Math.PI/2;steeringWheel.position.set(3.105,2.02,-.42);g.add(steeringWheel);
- g.userData.steeringWheel=steeringWheel;
+ const steeringWheel=new THREE.Group();
+ steeringWheel.position.set(3.105,2.02,-.42);
+ steeringWheel.rotation.y=Math.PI/2;
+ g.add(steeringWheel);
+ const steeringRim=new THREE.Mesh(new THREE.TorusGeometry(.235,.035,10,32),rubber);
+ steeringWheel.add(steeringRim);
  const wheelHub=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.065,16),chrome);
- wheelHub.rotation.z=Math.PI/2;wheelHub.position.set(3.105,2.02,-.42);g.add(wheelHub);
- for(const angle of [0,Math.PI*.67,Math.PI*1.33]){
-  const spoke=box(g,.035,.22,.035,chrome,3.105,2.02,-.42);
-  spoke.rotation.x=angle;
+ wheelHub.rotation.x=Math.PI/2;
+ steeringWheel.add(wheelHub);
+ for(const angle of [0,Math.PI*2/3,Math.PI*4/3]){
+  const spoke=new THREE.Mesh(new THREE.BoxGeometry(.045,.205,.035),chrome);
+  spoke.position.y=.112;
+  spoke.rotation.z=angle;
+  steeringWheel.add(spoke);
  }
+ g.userData.steeringWheel=steeringWheel;
  // Driver seat, headrest, armrests and floor-mounted gear selector.
  box(g,.42,.58,.48,seatFabric,2.63,1.65,-.43);
  box(g,.34,.18,.43,seatFabric,2.53,2.02,-.43);
@@ -1095,7 +1102,8 @@ function animate(){
  bus.userData.wheels.forEach(w=>{
   w.rotation.z+=driveState.active?driveState.speed*dt*1.8:t*.0008;
   // Only the forward axle pivots into the turn; rear axles remain aligned.
-  w.rotation.y=w.position.x>2.5&&driveState.active?driveState.steer*.42:0;
+  const steeringAngle=w.position.x>2.5&&driveState.active?driveState.steer*.42:0;
+  w.rotation.y=THREE.MathUtils.damp(w.rotation.y,steeringAngle,9,dt);
  });
  if(bus.userData.steeringWheel){
   const steeringTarget=driveState.active? -driveState.steer*.72:0;
