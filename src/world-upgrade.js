@@ -1,0 +1,251 @@
+import * as THREE from 'three';
+
+/**
+ * Procedural terminal-world upgrade.
+ * Adds layered architecture, visible terminal interiors, roadside traffic,
+ * pedestrian movement, street furniture and tropical landscaping.
+ * Kept separate from the management simulation so the world can be replaced
+ * by authored GLB assets later without rewriting game systems.
+ */
+export function createTerminalWorld(THREERef, scene, helpers) {
+  const { box, cylinder, mat } = helpers;
+  const traffic = [];
+  const walkers = [];
+  const shared = {
+    asphalt: mat(0x252d2c, 0, .94),
+    concrete: mat(0x777f78, 0, .88),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x18353a, metalness: .32, roughness: .12, clearcoat: 1 }),
+    dark: mat(0x17231f, .18, .42),
+    gold: mat(0xd4ad68, .48, .3),
+    white: mat(0xe8e7dc, .05, .48),
+    rubber: mat(0x090d0d, 0, .96),
+    leaf: [mat(0x24583c), mat(0x34704a), mat(0x477c4d)],
+    skin: mat(0xb98262, 0, .82),
+    shirts: [0x315a78, 0x8c4938, 0x536c4d, 0x705a80, 0xb18a48].map(c => mat(c, 0, .78)),
+    pants: [0x202b36, 0x34312d, 0x253d35].map(c => mat(c, 0, .9))
+  };
+  const addBox = (parent, w, h, d, material, x, y, z, bevel = 0) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  };
+  const addTextBoard = (text, sub, width, height, x, y, z) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024; canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#10231e'; ctx.fillRect(0, 0, 1024, 256);
+    ctx.strokeStyle = '#d6ad62'; ctx.lineWidth = 10; ctx.strokeRect(12, 12, 1000, 232);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f4e7c9'; ctx.font = '900 68px Arial'; ctx.fillText(text, 512, 92);
+    ctx.fillStyle = '#d6ad62'; ctx.font = '700 31px Arial'; ctx.fillText(sub, 512, 174);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: texture }));
+    board.position.set(x, y, z);
+    scene.add(board);
+    return board;
+  };
+
+  // Terminal interior: ticket counters, departure monitors, benches and queue rails.
+  const interior = new THREE.Group();
+  scene.add(interior);
+  for (let i = 0; i < 4; i++) {
+    const x = -12.7 + i * 3.9;
+    addBox(interior, 2.5, .92, .72, mat(0x34453e), x, .58, -11.65);
+    addBox(interior, 2.48, .075, .74, shared.gold, x, 1.07, -11.65);
+    addBox(interior, 2.1, .48, .06, shared.dark, x, 1.47, -11.98);
+    addBox(interior, 1.85, .07, .035, mat(0x70a9a0, .1, .28), x, 1.53, -11.93);
+  }
+  // Departure board visible through the glass frontage.
+  const boardCanvas = document.createElement('canvas');
+  boardCanvas.width = 1024; boardCanvas.height = 512;
+  const bctx = boardCanvas.getContext('2d');
+  bctx.fillStyle = '#081512'; bctx.fillRect(0, 0, 1024, 512);
+  bctx.fillStyle = '#d6ad62'; bctx.font = '900 54px Arial'; bctx.fillText('JADWAL KEBERANGKATAN', 44, 78);
+  bctx.fillStyle = '#e9eee7'; bctx.font = '700 38px Arial';
+  [['08:00','MALANG','EXECUTIVE','GATE 01'],['08:30','SOLO','PATAS','GATE 02'],['09:00','JAKARTA','SLEEPER','GATE 03'],['09:30','BANDUNG','EXECUTIVE','GATE 04']].forEach((r,i)=>{
+    const y=160+i*82;
+    bctx.fillText(r[0],44,y); bctx.fillText(r[1],235,y);
+    bctx.fillStyle='#a7b9ad'; bctx.font='600 29px Arial'; bctx.fillText(r[2],500,y);
+    bctx.fillStyle='#d6ad62'; bctx.font='700 29px Arial'; bctx.fillText(r[3],790,y);
+    bctx.fillStyle='#e9eee7'; bctx.font='700 38px Arial';
+  });
+  const boardTexture = new THREE.CanvasTexture(boardCanvas);
+  boardTexture.colorSpace = THREE.SRGBColorSpace;
+  const departureBoard = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), new THREE.MeshBasicMaterial({ map: boardTexture }));
+  departureBoard.position.set(-6, 2.15, -12.15);
+  interior.add(departureBoard);
+
+  // Passenger waiting lounge: seating rows and queue separators.
+  for (let row = 0; row < 2; row++) {
+    for (let seat = 0; seat < 5; seat++) {
+      const x = -13.5 + seat * 3.0;
+      const z = -13.4 - row * 1.05;
+      addBox(interior, 2.05, .16, .48, mat(0x34443d), x, .55, z);
+      addBox(interior, 2.05, .42, .13, mat(0x34443d), x, .83, z - .18);
+      for (const side of [-1, 1]) addBox(interior, .09, .48, .52, shared.dark, x + side * .91, .78, z);
+    }
+  }
+  for (let i=0;i<7;i++) {
+    const x=-14+i*2.45;
+    cylinder(scene,.035,.035,.82,mat(0xc5bda7,.45,.38),x,.41,-8.3,10);
+    cylinder(scene,.045,.045,.05,shared.gold,x,.82,-8.3,10);
+  }
+  addTextBoard('KEPENG TRANS','PUSAT KEBERANGKATAN ANTARKOTA',5.8,1.45,-6,4.3,-10.12);
+
+  // Expanded terminal canopy with structural trusses and realistic fascia.
+  const canopy = new THREE.Group();
+  scene.add(canopy);
+  addBox(canopy, 17, .22, 6.2, mat(0x253c34, .28, .38), -4, 4.05, -5.1);
+  addBox(canopy, 17.2, .16, .18, shared.gold, -4, 3.91, -2.05);
+  for (let x=-11.5; x<=3.5; x+=3) {
+    addBox(canopy,.18,3.8,.2,mat(0x9b9e8e,.48,.35),x,1.9,-2.2);
+    addBox(canopy,.32,.12,6.1,shared.dark,x,3.72,-5.1);
+    for(let z=-7.4;z<=-2.7;z+=1.15) addBox(canopy,.055,.055,.055,shared.gold,x,3.58,z);
+  }
+  for(let x=-11;x<=3;x+=2.8) {
+    addBox(canopy,2.35,.035,.035,mat(0x84948b,.55,.35),x,3.68,-5.1);
+  }
+  // Gate numbers and boarding platform islands.
+  for(let i=0;i<5;i++){
+    const x=-10+i*4.2;
+    addBox(scene,3.25,.12,1.05,mat(0x48574f),x,.12,-1.65);
+    addBox(scene,2.95,.035,.12,shared.gold,x,.2,-2.1);
+    addTextBoard('GATE 0'+(i+1),'BOARDING PLATFORM',1.2,.34,x,2.85,-2.08);
+  }
+
+  // Roadside lane details, pedestrian crossing, drainage and street furniture.
+  for(let x=-27;x<=27;x+=4.5) {
+    addBox(scene,2.3,.018,.12,shared.white,x,.063,15.5);
+  }
+  for(const z of [11.7,19.2]) {
+    addBox(scene,58,.12,.22,mat(0xb6b5a7),0,.04,z);
+  }
+  for(let i=0;i<11;i++){
+    addBox(scene,.52,.02,4.5,shared.white,-5+i*.98,.065,8.5);
+  }
+  for(let x=-26;x<=26;x+=2.8) {
+    addBox(scene,.16,.12,.24,mat(0x65716a),x,.13,20.05);
+  }
+
+  // Detailed low-rise city blocks beyond the terminal perimeter.
+  const buildingColors=[0x8b948b,0xc0b39b,0x667a75,0x9c8e7d,0x7b8c83];
+  for(let i=0;i<12;i++){
+    const x=-33+i*6;
+    const height=5.2+(i%4)*1.65;
+    const width=4.5+(i%3)*.65;
+    const building=new THREE.Group();
+    building.position.set(x,0,-32-(i%2)*4);
+    scene.add(building);
+    addBox(building,width,height,3.8,mat(buildingColors[i%buildingColors.length]),0,height/2,0);
+    addBox(building,width+.25,.22,4.0,mat(0x394b43),0,height+.08,0);
+    for(let floor=0;floor<Math.floor(height/1.45);floor++){
+      for(let col=0;col<Math.max(2,Math.floor(width/1.2));col++){
+        const wx=-width/2+.65+col*1.2;
+        addBox(building,.58,.72,.045,mat(i%3===0?0x31505a:0x263e43,.25,.2),wx,.95+floor*1.45,1.94);
+        addBox(building,.64,.055,.06,shared.white,wx,1.34+floor*1.45,1.97);
+      }
+    }
+    addBox(building,width*.58,.34,.1,shared.dark,0,height-.8,1.98);
+  }
+
+  // Tropical street trees with layered foliage and planted medians.
+  function makeTree(x,z,scale=1){
+    const tree=new THREE.Group();tree.position.set(x,0,z);tree.scale.setScalar(scale);scene.add(tree);
+    cylinder(tree,.16,.25,2.9,mat(0x745238),0,1.45,0,10);
+    for(let i=0;i<9;i++){
+      const angle=i*Math.PI*2/9;
+      const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.82,1),shared.leaf[i%3]);
+      crown.position.set(Math.cos(angle)*.55,3.15+(i%3)*.2,Math.sin(angle)*.55);
+      crown.scale.set(.9,1.15,.9);crown.castShadow=true;tree.add(crown);
+    }
+    const planter=new THREE.Mesh(new THREE.CylinderGeometry(.75,.88,.22,16),mat(0x6e7568));
+    planter.position.y=.11;planter.receiveShadow=true;tree.add(planter);
+  }
+  [[-25,7,1.1],[25,7,1.1],[-29,-7,.9],[29,-7,.9],[-23,-25,1.2],[23,-25,1.2],[-15,22,.8],[15,22,.8]].forEach(v=>makeTree(...v));
+
+  // More complete Indonesian road vehicles with wheels, windows, lamps and bumpers.
+  function makeTrafficVehicle(type, color, x, z, direction, speed){
+    const vehicle=new THREE.Group();
+    const bodyMat=mat(color,.22,.32);
+    const length=type==='van'?3.8:3.15, height=type==='van'?1.65:1.35;
+    addBox(vehicle,length*.78,height*.55,1.52,bodyMat,0,.78,0);
+    addBox(vehicle,length*.42,height*.38,1.42,bodyMat,-.12,1.25,0);
+    const windows=mat(0x1c343a,.35,.16);
+    addBox(vehicle,length*.37,.48,1.45,windows,-.12,1.3,0);
+    addBox(vehicle,.12,.38,1.57,shared.white,length*.38,.72,0);
+    for(const side of [-1,1]){
+      for(const wx of [-length*.27,length*.27]){
+        const tire=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.16,18),shared.rubber);
+        tire.rotation.x=Math.PI/2;tire.position.set(wx,.38,side*.76);vehicle.add(tire);
+        const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.17,14),shared.gold);
+        hub.rotation.x=Math.PI/2;hub.position.set(wx,.38,side*.76);vehicle.add(hub);
+      }
+      addBox(vehicle,.18,.16,.045,mat(0xffe7b0,0,.25),length*.4,.8,side*.77);
+      addBox(vehicle,.18,.16,.045,mat(0xa52b25,0,.3),-length*.4,.8,side*.77);
+    }
+    addBox(vehicle,.13,.25,1.5,shared.dark,length*.42,.48,0);
+    vehicle.position.set(x,0,z);
+    vehicle.rotation.y=direction>0?0:Math.PI;
+    scene.add(vehicle);
+    traffic.push({group:vehicle,speed,direction,originZ:z});
+  }
+  makeTrafficVehicle('car',0xd9d9d0,-24,13.8,1,5.2);
+  makeTrafficVehicle('van',0x315c79,8,17.2,-1,4.2);
+  makeTrafficVehicle('car',0x9a3029,25,13.8,1,6.1);
+  makeTrafficVehicle('van',0xc6a34e,-10,17.2,-1,3.8);
+
+  // Walkable terminal forecourt: articulated simple people with gait animation.
+  function makeWalker(x,z,index,from,to,speed){
+    const person=new THREE.Group();
+    const shirt=shared.shirts[index%shared.shirts.length],pants=shared.pants[index%shared.pants.length];
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.42,4,8),shirt);torso.position.y=1.12;torso.castShadow=true;person.add(torso);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.125,14,12),shared.skin);head.position.y=1.53;head.castShadow=true;person.add(head);
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI*.55),mat(0x211c19));hair.position.y=1.59;person.add(hair);
+    const limbs=[];
+    for(const side of [-1,1]){
+      const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.43,3,7),pants);leg.position.set(side*.085,.48,0);person.add(leg);
+      const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.052,.34,3,7),shirt);arm.position.set(side*.22,1.1,0);person.add(arm);
+      limbs.push({mesh:leg,phase:side*Math.PI},{mesh:arm,phase:-side*Math.PI});
+    }
+    const bag=addBox(person,.3,.4,.22,mat(0x292e2d),.34,.3,.12);
+    person.position.set(x,0,z);scene.add(person);
+    walkers.push({person,limbs,from,to,speed,phase:index});
+  }
+  makeWalker(-12,5.8,0,-12,10,0.62);
+  makeWalker(11,6.2,1,11,3,.48);
+  makeWalker(-4,7.2,2,-4,8,.4);
+  makeWalker(5,4.8,3,5,-2,.34);
+  makeWalker(-17,1.2,4,-17,7,.28);
+
+  // Lamp posts with actual luminous heads and bases.
+  for(const x of [-27,-18,18,27]){
+    const post=new THREE.Group();post.position.set(x,0,9.5);scene.add(post);
+    cylinder(post,.075,.12,5.8,mat(0x39443f,.65,.28),0,2.9,0,12);
+    addBox(post,1.1,.08,.18,shared.dark,.45,5.65,0);
+    const glow=new THREE.Mesh(new THREE.BoxGeometry(.75,.07,.2),new THREE.MeshBasicMaterial({color:0xffe3ad}));
+    glow.position.set(.45,5.59,0);post.add(glow);
+    const light=new THREE.PointLight(0xffdca2,1.2,13,2);light.position.set(.45,5.35,0);post.add(light);
+  }
+
+  return {
+    update(dt, elapsed) {
+      for(const item of traffic){
+        item.group.position.x += item.speed * item.direction * dt;
+        if(item.direction>0 && item.group.position.x>31) item.group.position.x=-31;
+        if(item.direction<0 && item.group.position.x<-31) item.group.position.x=31;
+        item.group.position.z=item.originZ+Math.sin(elapsed*1.4+item.speed)*.018;
+      }
+      for(const walker of walkers){
+        const range=walker.to-walker.from;
+        const x=walker.from+((elapsed*walker.speed+walker.phase*2.1)%(Math.abs(range)||1))*(Math.sign(range)||1);
+        walker.person.position.x=x;
+        walker.person.rotation.y=range>=0?Math.PI/2:-Math.PI/2;
+        walker.limbs.forEach(({mesh,phase})=>{mesh.rotation.z=Math.sin(elapsed*5.4+phase+walker.phase)*.28;});
+      }
+    }
+  };
+}
