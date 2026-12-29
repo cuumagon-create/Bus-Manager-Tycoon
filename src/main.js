@@ -73,6 +73,39 @@ const roundedPanel=(parent,w,h,r,material,x,y,z,orientation='side',side=1)=>{
  if(orientation==='back')mesh.rotation.y=-Math.PI/2;
  mesh.castShadow=false;parent.add(mesh);return mesh;
 };
+// Curved, swept coach windscreens: the upper edge sits behind the lower edge,
+// following the characteristic rake of modern Indonesian touring coaches.
+const curvedWindshield=(parent,w,h,material,x,y,z,direction=1)=>{
+ const positions=[],indices=[],nx=12,ny=8;
+ for(let iy=0;iy<=ny;iy++){
+  const v=iy/ny;
+  for(let ix=0;ix<=nx;ix++){
+   const u=ix/nx,across=(u-.5)*w;
+   const curvature=.11*(1-Math.pow(u*2-1,2));
+   positions.push(x-direction*v*.25+curvature,y+(v-.5)*h,z+across);
+  }
+ }
+ for(let iy=0;iy<ny;iy++)for(let ix=0;ix<nx;ix++){
+  const a=iy*(nx+1)+ix,b=a+1,c=a+nx+2,d=a+nx+1;
+  indices.push(a,b,d,b,c,d);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geo.setIndex(indices);geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,material);mesh.material.side=THREE.DoubleSide;
+ mesh.castShadow=false;parent.add(mesh);return mesh;
+};
+const archTrim=(parent,x,y,z,side,radius,material)=>{
+ const points=[];
+ for(let i=0;i<=24;i++){
+  const a=Math.PI*i/24;
+  points.push(new THREE.Vector3(x+Math.cos(a)*radius,y+Math.sin(a)*radius,z));
+ }
+ const curve=new THREE.CatmullRomCurve3(points);
+ const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.045,8,false),material);
+ mesh.castShadow=false;parent.add(mesh);return mesh;
+};
+
 
 // Ground, terminal apron and marked bus bays
 const groundMaterial=mat(0x293c32,0,.96);groundMaterial.map=asphaltTexture;groundMaterial.roughnessMap=asphaltTexture;groundMaterial.envMapIntensity=.25;
@@ -242,7 +275,7 @@ const COACH_PROFILES={
 };
 function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,lengthScale=1.5,model='JETBUS 5 SHD'}={}){
  const profile=COACH_PROFILES[model]||COACH_PROFILES['JETBUS 5 SHD'];
- const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.set(scale*lengthScale,scale,scale);g.userData.model=model;
+ const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.set(scale*lengthScale,scale*1.24,scale*1.04);g.userData.model=model;
  if(model==='JETBUS 5 SHD')g.userData.spec=INITIAL_BIG_BUS_AKAP;
  const body=mat(paint,.52,.24), lower=mat(0x202725,.28,.36), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.32,roughness:.105,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.35}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.58,.24);body.envMapIntensity=1.2;trim.envMapIntensity=1.1;
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
@@ -274,12 +307,34 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  shellGeometry.setIndex(shellIndices);shellGeometry.computeVertexNormals();
  const shell=new THREE.Mesh(shellGeometry,body);
  shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
+ // Visible executive cabin: seat backs, headrests, cushions and centre aisle.
+ const seatFabric=mat(0x4b3930,.08,.72),seatPiping=mat(0xc5a36c,.18,.55),cabinFloor=mat(0x282e2c,0,.88);
+ box(g,6.25,.08,1.96,cabinFloor,-.05,1.12,0);
+ for(let row=0;row<10;row++){
+  const x=-2.65+row*.53;
+  for(const side of [-1,1]){
+   const z=side*.56;
+   box(g,.39,.48,.13,seatFabric,x,1.76,z);
+   box(g,.40,.12,.40,seatFabric,x-.09,1.48,z);
+   box(g,.30,.17,.12,seatPiping,x,2.06,z);
+   box(g,.025,.32,.014,seatPiping,x-.13,1.78,z+side*.071);
+  }
+ }
+ // Driver cockpit and dashboard visible through the front glass.
+ box(g,.85,.16,.88,lower,3.05,1.72,0);
+ box(g,.48,.42,.42,mat(0x252d2c),3.15,1.94,0);
+ // Roof-mounted air-conditioning pods and service hatches.
+ for(const x of [-1.65,.55]){
+  box(g,1.35,.13,.72,mat(0x9ba39b,.45,.52),x,profile.roof+.08,0);
+  for(let z=-.22;z<=.23;z+=.15)box(g,.96,.025,.035,lower,x,profile.roof+.155,z);
+ }
+ for(const x of [-2.8,2.5])box(g,.52,.045,.72,trim,x,profile.roof+.035,0);
  box(g,7.18,.26,2.32,lower,0,.49,0);
  box(g,6.82,.10,2.38,trim,-.05,1.65,0);
  box(g,6.95,.08,2.39,lower,-.05,.78,0);
  // Front/rear caps and large panoramic windscreen
  box(g,.16,1.28,2.2,body,3.72,1.55,0);
- roundedPanel(g,2.08,profile.doubleDeck?.88:1.08,.16,glass,3.825,2.48,0,'front');
+ curvedWindshield(g,2.08,profile.doubleDeck?.88:1.08,glass,3.83,2.48,0,1);
  if(profile.doubleDeck)roundedPanel(g,2.08,.68,.12,glass,3.825,3.61,0,'front');
  box(g,.12,.13,2.24,lower,3.82,3.08,0);
  // Illuminated route display, shaped badge and layered front fascia details.
@@ -307,8 +362,8 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   const wiper=box(g,.035,.025,.62,chrome,3.835,2.02,z);
   wiper.rotation.x=(z<0?-.08:.08);
  }
- roundedPanel(g,2.1,.95,.14,glass,-3.775,2.45,0,'back');
- if(profile.doubleDeck)roundedPanel(g,1.92,.68,.12,glass,-3.785,3.53,0,'front');
+ curvedWindshield(g,2.1,.95,glass,-3.83,2.45,0,-1);
+ if(profile.doubleDeck)curvedWindshield(g,1.92,.68,glass,-3.80,3.53,0,-1);
  // Side passenger windows, pillars, luggage doors and side mirrors
  for(const side of [-1,1]){
   const z=side*1.105;
@@ -334,6 +389,17 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   for(const x of [-2.8,0,2.7]) box(g,.11,.12,.045,lamp,x,.98,side*1.2);
  }
  // Front fascia, grille, headlamps and bumper
+ // Sculpted front corner pillars and lower air intake give the coach a layered nose.
+ for(const side of [-1,1]){
+  const pillar=box(g,.13,.95,.11,body,3.61,2.48,side*.99);
+  pillar.rotation.z=-.19;
+  box(g,.09,.62,.12,chrome,3.69,2.35,side*1.035);
+ }
+ box(g,.075,.22,1.86,lower,3.88,1.88,0);
+ for(const side of [-1,1]){
+  box(g,.055,.035,.55,chrome,3.89,1.79,side*.48);
+  box(g,.055,.035,.55,chrome,3.89,1.69,side*.48);
+ }
  box(g,.55,.34,.035,lower,3.84,1.18,0);
  for(let z=-.28;z<=.29;z+=.12) box(g,.48,.025,.045,chrome,3.87,1.17,z);
  for(const z of [-.78,.78]){
@@ -353,6 +419,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  for(const x of [-2.75,-1.75,2.75]){
   for(const side of [-1,1]){
    const z=side*1.19;
+   archTrim(g,x,.55,side*1.215,side,.58,trim);
    const tire=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.24,32),rubber);
    tire.rotation.x=Math.PI/2;tire.position.set(x,.55,z);tire.castShadow=true;g.add(tire);
    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.255,24),chrome);
