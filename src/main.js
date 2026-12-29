@@ -149,6 +149,33 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
 }
 const bus=createCoach({paint:0xb68d4c,accent:0xe5bd70,position:[1,.02,3.2],scale:1});
 bus.rotation.y=-.22;
+// Hybrid driving: direct control of the lead coach.
+const driveState={active:false,forward:false,brake:false,left:false,right:false,speed:0};
+const driveHud=document.querySelector('#driveHud');
+const driveToggle=document.querySelector('#driveModeToggle');
+const driveSpeed=document.querySelector('#driveSpeed');
+function setDriveMode(active){
+ driveState.active=active;
+ driveHud.classList.toggle('active',active);
+ driveHud.setAttribute('aria-hidden',String(!active));
+ driveToggle.textContent=active?'MODE MENGEMUDI':'MODE MANAJEMEN';
+ driveToggle.setAttribute('aria-pressed',String(active));
+ if(active){controls.target.copy(bus.position).add(new THREE.Vector3(0,1.4,0));camera.position.copy(bus.position).add(new THREE.Vector3(9,6,11));controls.update();}
+ else{driveState.forward=false;driveState.brake=false;driveState.left=false;driveState.right=false;driveState.speed=0;driveSpeed.textContent='0';}
+}
+driveToggle.addEventListener('click',()=>setDriveMode(!driveState.active));
+document.querySelector('#driveExit').addEventListener('click',()=>setDriveMode(false));
+document.querySelectorAll('[data-drive]').forEach(button=>{
+ const key=button.dataset.drive;
+ const start=e=>{e.preventDefault();driveState[key]=true;};
+ const stop=e=>{e.preventDefault();driveState[key]=false;};
+ button.addEventListener('pointerdown',start);
+ button.addEventListener('pointerup',stop);
+ button.addEventListener('pointercancel',stop);
+ button.addEventListener('pointerleave',stop);
+});
+window.addEventListener('keydown',e=>{if(!driveState.active)return;const map={ArrowUp:'forward',w:'forward',ArrowDown:'brake',s:'brake',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};const key=map[e.key];if(key){driveState[key]=true;e.preventDefault();}});
+window.addEventListener('keyup',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'brake',s:'brake',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};const key=map[e.key];if(key)driveState[key]=false;});
 // A second coach parked in the far bay adds scale and life to the terminal.
 const distantBus=createCoach({paint:0x263e39,accent:0xc7d7cb,position:[-12,.02,-7],scale:.67});
 distantBus.rotation.y=Math.PI*.98;
@@ -161,7 +188,28 @@ function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.cli
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
 resize();
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();controls.update();bus.userData.wheels.forEach(w=>{w.rotation.z=t*.18;});renderer.render(scene,camera);}
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ if(driveState.active){
+  const targetSpeed=driveState.forward?10:(driveState.brake?-4:0);
+  driveState.speed+=(targetSpeed-driveState.speed)*Math.min(1,dt*2.2);
+  if(Math.abs(driveState.speed)>.12){
+   const steer=(driveState.right?1:0)-(driveState.left?1:0);
+   bus.rotation.y-=steer*dt*.72*Math.min(1,Math.abs(driveState.speed)/4);
+   const forward=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y);
+   bus.position.addScaledVector(forward,driveState.speed*dt);
+   bus.position.x=THREE.MathUtils.clamp(bus.position.x,-19,19);
+   bus.position.z=THREE.MathUtils.clamp(bus.position.z,-1,10);
+  }
+  driveSpeed.textContent=String(Math.round(Math.abs(driveState.speed)*3.6));
+  const target=bus.position.clone().add(new THREE.Vector3(0,1.4,0));
+  controls.target.lerp(target,.08);
+ }
+ controls.update();
+ bus.userData.wheels.forEach(w=>{w.rotation.z+=driveState.active?driveState.speed*dt*1.8:t*.0008;});
+ renderer.render(scene,camera);
+}
 animate();
 
 // --- Local prototype simulation (server-authoritative multiplayer comes later) ---
