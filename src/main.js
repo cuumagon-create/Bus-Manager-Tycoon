@@ -398,8 +398,14 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   const wiper=box(g,.035,.025,.62,chrome,3.835,2.02,z);
   wiper.rotation.x=(z<0?-.08:.08);
  }
+ // Front panoramic windscreen follows the coach nose rake; the rear glass
+ // remains separate at the opposite end of the shell.
+ curvedWindshield(g,2.1,.95,glass,3.83,2.45,0,1);
  curvedWindshield(g,2.1,.95,glass,-3.83,2.45,0,-1);
- if(profile.doubleDeck)curvedWindshield(g,1.92,.68,glass,-3.80,3.53,0,-1);
+ if(profile.doubleDeck){
+  curvedWindshield(g,1.92,.68,glass,3.80,3.53,0,1);
+  curvedWindshield(g,1.92,.68,glass,-3.80,3.53,0,-1);
+ }
  // Side passenger windows, pillars, luggage doors and side mirrors
  for(const side of [-1,1]){
   const z=side*1.105;
