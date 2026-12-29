@@ -450,7 +450,26 @@ doubleDeckerBus.rotation.y=.08;
 const controls=new OrbitControls(camera,canvas);
 controls.target.set(0,1.45,0);controls.enableDamping=true;controls.dampingFactor=.065;
 controls.minDistance=7;controls.maxDistance=48;controls.maxPolarAngle=Math.PI*.49;controls.update();
-function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+let lastPortraitLayout=null;
+function resize(){
+ const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),portrait=w<h;
+ renderer.setSize(w,h,false);camera.aspect=w/h;
+ if(portrait!==lastPortraitLayout&&!driveState.active){
+  if(portrait){
+   // Portrait framing presents the coach from its front quarter so its length
+   // recedes into the tall screen instead of shrinking across a narrow width.
+   camera.position.set(10.5,5.25,6.4);
+   controls.target.set(.15,1.45,0);
+   controls.minDistance=5.5;controls.maxDistance=34;
+  }else{
+   camera.position.set(10,6.2,12.5);
+   controls.target.set(0,1.45,0);
+   controls.minDistance=7;controls.maxDistance=48;
+  }
+  lastPortraitLayout=portrait;controls.update();
+ }
+ camera.updateProjectionMatrix();
+}
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
 resize();
 const clock=new THREE.Clock();
