@@ -83,6 +83,38 @@ for(let i=0;i<9;i++){
  hill.scale.set(5,2.8,2.8);hill.position.set(-34+i*8,1.3,-34);scene.add(hill);
 }
 
+// Terminal life: passenger silhouettes, luggage, safety bollards and traffic cones.
+const passengerShirts=[0x284f75,0x8b4937,0x536b4d,0x6e587f,0xb18a48].map(c=>mat(c,0,.72));
+const passengerPants=[0x202b36,0x34312d,0x253d35].map(c=>mat(c,0,.85));
+const skinMat=mat(0xb9825f,0,.82),bagMat=mat(0x252b2b,.05,.7);
+function createPassenger(x,z,index){
+ const person=new THREE.Group();person.position.set(x,0,z);
+ const shirt=passengerShirts[index%passengerShirts.length],pants=passengerPants[index%passengerPants.length];
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.43,4,8),shirt);torso.position.y=1.12;torso.castShadow=true;person.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.125,12,10),skinMat);head.position.y=1.53;head.castShadow=true;person.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI*.55),mat(0x211c19));hair.position.y=1.59;person.add(hair);
+ for(const side of [-1,1]){
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.42,3,6),pants);leg.position.set(side*.085,.48,0);leg.castShadow=true;person.add(leg);
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.34,3,6),shirt);arm.position.set(side*.22,1.12,0);arm.rotation.z=side*.12;person.add(arm);
+  const shoe=box(person,.13,.07,.22,bagMat,side*.085,.08,.025);
+ }
+ const luggage=box(person,.34,.42,.24,bagMat,.36,.27,.16);
+ luggage.geometry=new THREE.BoxGeometry(.34,.42,.24);
+ person.rotation.y=(index%2?Math.PI:0)+.15;
+ scene.add(person);return person;
+}
+[[-4.8,-5.8],[-2.5,-5.95],[.1,-5.75],[2.4,-5.9],[4.5,-5.7]].forEach(([x,z],i)=>createPassenger(x,z,i));
+const bollardMat=mat(0xd9d4c5,.15,.5),coneMat=mat(0xe66e2f,0,.55);
+for(let x=-9;x<=9;x+=3){
+ cylinder(scene,.09,.11,.78,bollardMat,x,.39,-1.1,12);
+ cylinder(scene,.12,.12,.12,mat(0xd6ad62),x,.72,-1.1,12);
+}
+for(const [x,z] of [[-7,1],[7,1],[-7,-3],[7,-3]]){
+ const cone=new THREE.Mesh(new THREE.ConeGeometry(.22,.62,12),coneMat);
+ cone.position.set(x,.31,z);cone.castShadow=true;scene.add(cone);
+ cylinder(scene,.25,.25,.07,lower=>mat(0x222927),x,.035,z,12);
+}
+
 // Coach construction: separate body, glazing, trim, mirrors, lights, wheels and roof equipment.
 const COACH_PROFILES={
  'JETBUS 5 SHD':{roof:3.15,shoulder:2.96,windowY:2.55,windowH:.91,windowW:.78,windowStep:.91,frontTilt:.105,doubleDeck:false},
