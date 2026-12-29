@@ -540,15 +540,18 @@ function animate(){
    bus.rotation.y-=steer*dt*.58*Math.min(1,Math.abs(driveState.speed)/6);
    const forward=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y);
    bus.position.addScaledVector(forward,driveState.speed*dt);
-   bus.position.x=THREE.MathUtils.clamp(bus.position.x,-19,19);
-   bus.position.z=THREE.MathUtils.clamp(bus.position.z,-1,10);
+   bus.position.x=THREE.MathUtils.clamp(bus.position.x,-27,27);
+   bus.position.z=THREE.MathUtils.clamp(bus.position.z,-2.5,19.5);
   }
   driveSpeed.textContent=String(Math.round(Math.abs(driveState.speed)*3.6));
-  const target=bus.position.clone().add(new THREE.Vector3(0,1.4,0));
-  const followBlend=1-Math.exp(-8*dt);
-  const followDelta=target.clone().sub(controls.target).multiplyScalar(followBlend);
-  controls.target.add(followDelta);
-  camera.position.add(followDelta);
+  // Chase camera follows both bus position and heading, like a third-person coach camera.
+  // Offset is defined in the bus' local frame so turns remain readable on a phone screen.
+  const target=bus.position.clone().add(new THREE.Vector3(0,1.55,0));
+  const chaseOffset=new THREE.Vector3(8.5,4.35,9.5).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y);
+  const desiredCamera=bus.position.clone().add(chaseOffset);
+  const followBlend=1-Math.exp(-5.5*dt);
+  controls.target.lerp(target,followBlend);
+  camera.position.lerp(desiredCamera,followBlend);
  }
  controls.update();
  bus.userData.wheels.forEach(w=>{w.rotation.z+=driveState.active?driveState.speed*dt*1.8:t*.0008;});
