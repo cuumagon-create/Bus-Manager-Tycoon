@@ -469,6 +469,31 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   box(g,.10,.12,.36,mat(0x8a2420),3.86,1.27,z);
  }
  box(g,.18,.16,2.45,chrome,3.82,.72,0);
+
+ // Front registration plate and recessed lower intake finish the coach nose.
+ const frontIntake=mat(0x0b1111,.28,.5);
+ const frontIntakeFrame=mat(0x89938c,.72,.28);
+ box(g,.035,.245,.66,frontIntake,3.925,1.18,0);
+ for(const y of [1.055,1.305]) box(g,.045,.025,.72,frontIntakeFrame,3.94,y,0);
+ for(const z of [-.34,.34]) box(g,.045,.27,.025,frontIntakeFrame,3.94,1.18,z);
+ for(let y=1.09;y<=1.27;y+=.045) box(g,.055,.014,.59,chrome,3.95,y,0);
+ const frontPlateCanvas=document.createElement('canvas');
+ frontPlateCanvas.width=512;frontPlateCanvas.height=144;
+ const frontPlateCtx=frontPlateCanvas.getContext('2d');
+ frontPlateCtx.fillStyle='#e8e9e1';frontPlateCtx.fillRect(0,0,512,144);
+ frontPlateCtx.strokeStyle='#171d1b';frontPlateCtx.lineWidth=10;frontPlateCtx.strokeRect(5,5,502,134);
+ frontPlateCtx.fillStyle='#101513';frontPlateCtx.font='900 78px Arial';frontPlateCtx.textAlign='center';
+ frontPlateCtx.fillText('W 7012 KT',256,99);
+ const frontPlateTexture=new THREE.CanvasTexture(frontPlateCanvas);
+ frontPlateTexture.colorSpace=THREE.SRGBColorSpace;
+ const frontPlate=new THREE.Mesh(new THREE.PlaneGeometry(.62,.175),new THREE.MeshBasicMaterial({map:frontPlateTexture}));
+ frontPlate.rotation.y=Math.PI/2;frontPlate.position.set(3.965,.78,0);g.add(frontPlate);
+ // Stainless registration-plate lamps and bumper corner rubbers.
+ for(const z of [-.39,.39]){
+  box(g,.045,.055,.055,chrome,3.94,.895,z);
+  box(g,.06,.12,.075,lower,3.91,.65,z*2.35);
+ }
+
  // Rear coach fascia: panoramic rear glass, demister lines, service grille,
  // layered LED tail lamps, registration plate and full-width impact bumper.
  const rearGasket=mat(0x101819,.18,.38);
