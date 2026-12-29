@@ -394,6 +394,54 @@ export function createTerminalWorld(THREERef, scene, helpers) {
     addBeamBetween(scene, [cx, .64, -6.72], [cx, .95, -6.35], .025, trolleyFrame);
   }
 
+  // Street-level pedestrian infrastructure: raised sidewalks, kerbs,
+  // tactile approach paving, shelter seating and a marked bus-stop pole.
+  const sidewalkMat = mat(0x858b82, 0, .92);
+  const kerbMat = mat(0xb5b6aa, .08, .78);
+  for (const z of [10.72, 20.18]) {
+    for (let x = -26; x <= 26; x += 3.25) {
+      addBox(scene, 3.12, .16, 1.35, sidewalkMat, x, .02, z);
+      addBox(scene, 3.12, .12, .16, kerbMat, x, .13, z + (z < 15 ? .72 : -.72));
+    }
+  }
+  // Tactile approach strip links the zebra crossing to the sidewalk.
+  const tactileDots = mat(0xd4c49b, 0, .86);
+  for (let x = -5.4; x <= 5.4; x += .36) {
+    const tile = new THREE.Mesh(new THREE.BoxGeometry(.23, .025, .32), tactileDots);
+    tile.position.set(x, .125, 10.18);
+    scene.add(tile);
+  }
+  // A compact Indonesian roadside bus shelter with a glazed windbreak.
+  const shelter = new THREE.Group();
+  shelter.position.set(14.2, 0, 7.75);
+  scene.add(shelter);
+  const shelterSteel = mat(0x45564f, .68, .32);
+  const shelterRoof = mat(0x253b34, .35, .4);
+  const shelterGlass = new THREE.MeshPhysicalMaterial({color:0x78999a,metalness:.12,roughness:.18,transparent:true,opacity:.38,clearcoat:1});
+  addBox(shelter, 4.8, .16, 1.75, shelterRoof, 0, 2.65, 0);
+  for (const x of [-2.25, 2.25]) {
+    addBox(shelter, .12, 2.55, .12, shelterSteel, x, 1.28, -.72);
+    addBox(shelter, .12, 2.55, .12, shelterSteel, x, 1.28, .72);
+  }
+  addBox(shelter, 4.35, 1.55, .045, shelterGlass, 0, 1.55, -.72);
+  addBox(shelter, 3.8, .12, .58, mat(0x34443d), 0, .72, .34);
+  addBox(shelter, 3.8, .38, .12, mat(0x34443d), 0, .94, .62);
+  addBox(shelter, 4.45, .045, .045, shared.gold, 0, 2.53, -.72);
+  addBox(shelter, 4.25, .055, .055, new THREE.MeshBasicMaterial({color:0xffe5b5}), 0, 2.49, .78);
+  // Route sign and timetable panel face the approaching traffic.
+  addBox(shelter, .82, 1.12, .12, shared.dark, 2.12, 1.78, .82);
+  addBox(shelter, .68, .78, .035, shared.gold, 2.12, 1.8, .9);
+  addTextBoard('HALTE','KEPENG TRANS',1.15,.42,14.2,2.05,8.68);
+  // Litter bins and low bollards protect the passenger waiting edge.
+  for (const x of [10.9, 17.5]) {
+    cylinder(scene, .2, .24, .72, mat(0x3b5148, .22, .62), x, .36, 9.15, 12);
+    addBox(scene, .42, .07, .42, shared.dark, x, .75, 9.15);
+  }
+  for (let x = 9.2; x <= 19.2; x += 1.25) {
+    cylinder(scene, .075, .11, .68, shelterSteel, x, .34, 9.9, 10);
+    cylinder(scene, .085, .085, .045, shared.gold, x, .69, 9.9, 10);
+  }
+
   return {
     update(dt, elapsed) {
       const signalTime=elapsed%29;
