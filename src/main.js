@@ -79,10 +79,26 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
  const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.setScalar(scale);
  const body=mat(paint,.42,.28), lower=mat(0x202725,.25,.38), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.3,roughness:.13,clearcoat:1,clearcoatRoughness:.08}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.48,.28);
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
- // Main lower shell and raised passenger cabin
- box(g,7.5,1.18,2.35,body,0,1.15,0);
+ // One continuous coach shell with a shaped roofline and tapered front/rear profile.
+ const profile=new THREE.Shape();
+ profile.moveTo(-3.72,.62);
+ profile.lineTo(3.55,.62);
+ profile.quadraticCurveTo(3.86,.62,3.86,.92);
+ profile.lineTo(3.86,1.72);
+ profile.quadraticCurveTo(3.86,1.9,3.78,2.08);
+ profile.lineTo(3.42,3.0);
+ profile.quadraticCurveTo(3.34,3.15,3.12,3.15);
+ profile.lineTo(-3.1,3.15);
+ profile.quadraticCurveTo(-3.4,3.15,-3.48,2.94);
+ profile.lineTo(-3.86,1.72);
+ profile.lineTo(-3.86,.92);
+ profile.quadraticCurveTo(-3.86,.62,-3.72,.62);
+ profile.closePath();
+ const shellGeometry=new THREE.ExtrudeGeometry(profile,{depth:2.18,bevelEnabled:false,curveSegments:8});
+ shellGeometry.translate(0,0,-1.09);
+ const shell=new THREE.Mesh(shellGeometry,body);
+ shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
  box(g,7.18,.26,2.32,lower,0,.49,0);
- box(g,6.9,1.48,2.18,body,-.05,2.38,0);
  box(g,6.82,.10,2.38,trim,-.05,1.65,0);
  box(g,6.95,.08,2.39,lower,-.05,.78,0);
  // Front/rear caps and large panoramic windscreen
@@ -125,6 +141,13 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
    hub.rotation.x=Math.PI/2;hub.position.set(x,.55,z);g.add(hub);
    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.27,16),trim);
    cap.rotation.x=Math.PI/2;cap.position.set(x,.55,z);g.add(cap);
+   const rimRing=new THREE.Mesh(new THREE.TorusGeometry(.19,.018,6,24),trim);
+   rimRing.position.set(x,.55,side*1.325);g.add(rimRing);
+   for(let bolt=0;bolt<8;bolt++){
+    const a=bolt*Math.PI/4;
+    const stud=new THREE.Mesh(new THREE.SphereGeometry(.022,8,6),chrome);
+    stud.position.set(x+Math.cos(a)*.145,.55+Math.sin(a)*.145,side*1.34);g.add(stud);
+   }
    const arch=new THREE.Mesh(new THREE.TorusGeometry(.52,.055,8,24,Math.PI),lower);
    arch.rotation.z=Math.PI;arch.position.set(x,.55,side*1.205);g.add(arch);
   }
@@ -137,11 +160,31 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
   for(let i=-2;i<=2;i++) box(g,.025,.015,.55,lower,x+i*.13,3.46,0);
  }
  cylinder(g,.025,.025,.5,chrome,-2.9,3.42,.35,8);
- // Distinctive gold company livery stripe and lower side skirt
+ // Gold livery, luggage-bay seams and readable company branding on both sides.
+ const brandCanvas=document.createElement('canvas');
+ brandCanvas.width=1024;brandCanvas.height=128;
+ const brandCtx=brandCanvas.getContext('2d');
+ brandCtx.clearRect(0,0,1024,128);
+ brandCtx.textAlign='center';brandCtx.textBaseline='middle';
+ brandCtx.fillStyle='#f6e8c7';brandCtx.font='900 66px Arial';
+ brandCtx.shadowColor='#101710';brandCtx.shadowBlur=8;
+ brandCtx.fillText('KEPENG TRANS',512,52);
+ brandCtx.shadowBlur=0;brandCtx.fillStyle='#e5bd70';
+ brandCtx.font='700 23px Arial';brandCtx.fillText('INDONESIAN COACH  •  EXECUTIVE CLASS',512,101);
+ const brandTexture=new THREE.CanvasTexture(brandCanvas);
+ brandTexture.colorSpace=THREE.SRGBColorSpace;brandTexture.anisotropy=4;
+ const brandMaterial=new THREE.MeshBasicMaterial({map:brandTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide});
  for(const side of [-1,1]){
   box(g,5.9,.18,.035,trim,-.05,1.42,side*1.19);
   box(g,5.6,.045,.04,chrome,-.1,1.27,side*1.2);
   box(g,6.1,.16,.04,lower,-.05,.83,side*1.19);
+  for(const x of [-1.65,-.15,1.35]){
+   box(g,.018,.42,.025,chrome,x,1.02,side*1.115);
+  }
+  const brand=new THREE.Mesh(new THREE.PlaneGeometry(2.65,.34),brandMaterial);
+  brand.position.set(-.12,1.88,side*1.112);
+  if(side<0)brand.rotation.y=Math.PI;
+  g.add(brand);
  }
  g.userData.wheels=[];
  g.traverse(o=>{if(o.geometry&&o.geometry.type==='CylinderGeometry'&&o.geometry.parameters?.radiusTop===.49)g.userData.wheels.push(o);});
