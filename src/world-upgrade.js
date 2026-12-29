@@ -275,6 +275,16 @@ export function createTerminalWorld(THREERef, scene, helpers) {
     }
     // Front windscreen, grille, registration plate and rear bumper.
     rounded(vehicle,.48,.38,1.39,glass,length*.16,1.24,0,.075);
+    // Functional headlamps and brake lamps: their emissive state follows
+    // the traffic signal so moving traffic reads clearly at a glance.
+    const brakeLamps=[];
+    const headlampMat=new THREE.MeshStandardMaterial({color:0xffefc9,emissive:0xffd99a,emissiveIntensity:1.15,roughness:.22});
+    const brakeLampMat=new THREE.MeshStandardMaterial({color:0x8c1715,emissive:0x210000,emissiveIntensity:.35,roughness:.25});
+    for(const side of [-1,1]){
+      rounded(vehicle,.16,.105,.055,headlampMat,length*.455,.78,side*.53,.025);
+      rounded(vehicle,.17,.12,.055,brakeLampMat,-length*.455,.78,side*.53,.025);
+      brakeLamps.push(brakeLampMat);
+    }
     rounded(vehicle,.12,.2,.94,shared.dark,length*.47,.62,0,.035);
     for(let zline=-.3;zline<=.31;zline+=.15)
       rounded(vehicle,.035,.025,.035,chrome,length*.505,.62,zline,.008);
@@ -283,7 +293,7 @@ export function createTerminalWorld(THREERef, scene, helpers) {
     vehicle.position.set(x,0,z);
     vehicle.rotation.y=direction>0?0:Math.PI;
     scene.add(vehicle);
-    traffic.push({group:vehicle,wheels:wheelMeshes,speed,direction,originZ:z});
+    traffic.push({group:vehicle,wheels:wheelMeshes,brakeLamps,speed,direction,originZ:z});
   }
   makeTrafficVehicle('car',0xd9d9d0,-24,13.8,1,5.2);
   makeTrafficVehicle('van',0x315c79,8,17.2,-1,4.2);
@@ -465,6 +475,8 @@ export function createTerminalWorld(THREERef, scene, helpers) {
           if(item.direction<0&&x<=stoppingDistance&&x>stopLine-1.2) movement=0;
         }
         item.group.position.x+=movement;
+        const braking=Math.abs(movement)<.0001 && (trafficPhase==='red'||trafficPhase==='amber');
+        item.brakeLamps.forEach(lamp=>{lamp.emissive.setHex(braking?0xff241c:0x210000);lamp.emissiveIntensity=braking?2.4:.35;});
         if(item.direction>0 && item.group.position.x>31) item.group.position.x=-31;
         if(item.direction<0 && item.group.position.x<-31) item.group.position.x=31;
         item.group.position.z=item.originZ+Math.sin(elapsed*1.4+item.speed)*.018;
