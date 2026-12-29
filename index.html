@@ -36,7 +36,36 @@
         </div>
         <div class="hero-scene">
           <div class="scene-label"><span class="live-dot"></span> INDONESIA TERMINAL <small>FREE 3D CAMERA · DRAG / PINCH</small></div>
+          <button class="drive-mode-toggle" id="driveModeToggle" type="button" aria-pressed="false">MODE MANAJEMEN</button>
           <canvas id="busScene"></canvas>
+          <div class="drive-hud" id="driveHud" aria-hidden="true">
+            <div class="drive-speed"><strong id="driveSpeed">0</strong><span>KM/JAM</span></div>
+            <div class="drive-camera-controls" aria-label="Kontrol kamera">
+              <span>KAMERA</span>
+              <button type="button" id="cameraZoomOut" aria-label="Zoom out">−</button>
+              <button type="button" id="cameraRotateLeft" aria-label="Putar kamera kiri">↶</button>
+              <button type="button" id="cameraRotateRight" aria-label="Putar kamera kanan">↷</button>
+              <button type="button" id="cameraZoomIn" aria-label="Zoom in">+</button>
+              <button type="button" id="cameraReset" aria-label="Reset kamera">↺</button>
+            </div>
+            <div class="drive-joystick" id="driveJoystick" aria-label="Analog kemudi">
+              <div class="joystick-ring"><span class="joystick-mark left">◀</span><span class="joystick-mark right">▶</span><div class="joystick-knob" id="driveJoystickKnob"></div></div>
+              <small>STEERING</small>
+            </div>
+            <div class="drive-pedals">
+              <button type="button" class="gear-reverse" id="driveReverse" aria-pressed="false">GIGI D · MAJU</button>
+              <button type="button" class="pedal gas" data-drive="forward" aria-label="Gas">GAS</button>
+              <button type="button" class="pedal brake" data-drive="brake" aria-label="Rem">REM</button>
+              <button type="button" class="pedal handbrake" data-drive="handbrake" aria-label="Handbrake">HANDBRAKE</button>
+            </div>
+            <div class="drive-utilities">
+              <button type="button" id="driveLights" aria-pressed="false">LAMPU</button>
+              <button type="button" id="driveIndicatorLeft" aria-pressed="false">◀ SEIN</button>
+              <button type="button" id="driveIndicatorRight" aria-pressed="false">SEIN ▶</button>
+              <button type="button" id="driveHorn">KLAKSON</button>
+            </div>
+            <button type="button" class="drive-exit" id="driveExit">KEMBALI KE MANAJEMEN</button>
+          </div>
           <div class="scene-footer"><span>FLEET #001</span><strong>EXECUTIVE COACH</strong><span>PUTAR · GESER · ZOOM</span></div>
         </div>
       </section>
@@ -53,9 +82,9 @@
         <div class="panel fleet-panel" id="garage">
           <div class="panel-heading"><div><div class="eyebrow">MANAJEMEN ARMADA</div><h2>BUS FLEET</h2></div><button class="text-button" id="buyBus">+ BELI BUS</button></div>
           <div class="fleet-list" id="fleetList">
-            <div class="bus-row"><div class="bus-thumb gold">BUS</div><div class="bus-info"><strong>Executive Coach 001</strong><span>Mercedes-Benz OH 1626 • Scania body</span><small class="status-running">● BEROPERASI · SURABAYA — MALANG</small></div><b class="bus-price">AKTIF</b></div>
-            <div class="bus-row"><div class="bus-thumb silver">BUS</div><div class="bus-info"><strong>Executive Coach 002</strong><span>Hino RM 280 • Premium Class</span><small class="status-running">● BEROPERASI · SURABAYA — SOLO</small></div><b class="bus-price">AKTIF</b></div>
-            <div class="bus-row"><div class="bus-thumb dark">BUS</div><div class="bus-info"><strong>Executive Coach 003</strong><span>Mercedes-Benz OH 1526 • Legacy</span><small class="status-idle">● DI GARASI · SIAP JALAN</small></div><b class="bus-price">READY</b></div>
+            <div class="bus-row"><div class="bus-thumb gold">BUS</div><div class="bus-info"><strong>Executive Coach 001</strong><span>Mercedes-Benz OH 1626 • Adiputro Jetbus 5 SHD</span><small class="status-running">● BEROPERASI · SURABAYA — MALANG</small></div><b class="bus-price">AKTIF</b></div>
+            <div class="bus-row"><div class="bus-thumb silver">BUS</div><div class="bus-info"><strong>Executive Coach 002</strong><span>Hino RM 280 • Laksana Legacy SR3</span><small class="status-running">● BEROPERASI · SURABAYA — SOLO</small></div><b class="bus-price">AKTIF</b></div>
+            <div class="bus-row"><div class="bus-thumb dark">BUS</div><div class="bus-info"><strong>Executive Coach 003</strong><span>Mercedes-Benz OH 1526 • Tentrem Avante H8</span><small class="status-idle">● DI GARASI · SIAP JALAN</small></div><b class="bus-price">READY</b></div>
           </div>
         </div>
 
@@ -71,7 +100,7 @@
         <div class="panel activity-panel"><div class="panel-heading"><div><div class="eyebrow">AKTIVITAS TERBARU</div><h2>OPERASIONAL</h2></div><span class="muted">HARI INI</span></div><div id="activity"><div class="activity-row"><span class="activity-icon">↗</span><div><strong>Bus 001 berangkat</strong><small>Trayek Surabaya — Malang · 08:00</small></div><b>+ Rp 2,8 jt</b></div><div class="activity-row"><span class="activity-icon">↗</span><div><strong>Bus 002 berangkat</strong><small>Trayek Surabaya — Solo · 07:30</small></div><b>+ Rp 4,1 jt</b></div><div class="activity-row"><span class="activity-icon expense">−</span><div><strong>Pengisian bahan bakar</strong><small>Bus 001 · Solar 180 liter</small></div><b class="negative">− Rp 1,2 jt</b></div></div></div>
         <div class="panel quick-panel"><div class="eyebrow">QUICK MANAGEMENT</div><h2>KEPUTUSAN PEMILIK</h2><div class="management-meta"><span>SDM <b id="driverCount">4 SOPIR</b></span><span>GARASI <b id="facilityLevel">LEVEL 1</b></span></div><button class="quick-action" id="hireDriver"><span>＋</span><div><strong>Rekrut sopir</strong><small>Tambah kru profesional</small></div><b>→</b></button><button class="quick-action" id="upgrade"><span>↗</span><div><strong>Upgrade fasilitas</strong><small>Kembangkan garasi PO</small></div><b>→</b></button></div>
       </section>
-      <footer>BUS MANAGER TYCOON <span>EARLY DEVELOPMENT BUILD 0.5.0</span><span>© 2026</span></footer>
+      <footer>BUS MANAGER TYCOON <span>EARLY DEVELOPMENT BUILD 0.68.0</span><span>© 2026</span></footer>
     </main>
   </div>
   <div class="modal-backdrop" id="routeModal" aria-hidden="true">
@@ -83,6 +112,7 @@
         <label>HARGA TIKET (RUPIAH)<input id="routeFare" type="number" min="10000" step="5000" value="120000" required></label>
         <label>DURASI PERJALANAN (MENIT)<input id="routeDuration" type="number" min="30" max="1440" step="15" value="180" required></label>
         <label class="full-field">KELAS LAYANAN<select id="routeClass"><option>Reguler</option><option>Executive</option><option>Super Executive</option><option>Luxury</option></select></label>
+        <label class="full-field">TUGASKAN ARMADA<select id="routeBus" required><option value="3">Bus 003 · tersedia</option></select></label>
         <p class="form-note" id="routeFormNote">Trayek baru akan masuk ke simulasi operasional otomatis.</p>
         <button class="btn-primary full-field" type="submit">BUKA TRAYEK <b>↗</b></button>
       </form>
