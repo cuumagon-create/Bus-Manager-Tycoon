@@ -151,7 +151,7 @@ for(const x of [13.2,16.8]){
  box(fuel,.12,.9,.1,mat(0xd6ad62,.3,.4),x+.2,.9,-4.03);
 }
 box(fuel,8,.18,5.1,mat(0x1c332c,.28,.4),15,2.25,-4.4);
-for(const x of [11.5,18.5]) box(fuel,.16,2.2,.16,chrome,x,1.1,-4.4);
+for(const x of [11.5,18.5]) box(fuel,.16,2.2,.16,mat(0xc4c9c2,.6,.3),x,1.1,-4.4);
 // Workshop facade and service doors.
 const workshop=new THREE.Group();scene.add(workshop);
 box(workshop,8,3.8,5.2,mat(0x7f8b7e),17,1.9,-14.7);
