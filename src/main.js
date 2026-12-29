@@ -124,7 +124,31 @@ const archTrim=(parent,x,y,z,side,radius,material)=>{
 const groundMaterial=mat(0x293c32,0,.96);groundMaterial.map=asphaltTexture;groundMaterial.roughnessMap=asphaltTexture;groundMaterial.envMapIntensity=.25;
 const ground= new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMaterial);
 ground.rotation.x=-Math.PI/2; ground.position.y=-.12; ground.receiveShadow=true; scene.add(ground);
-const asphalt=mat(0x252d2c,0,.92), concrete=mat(0x9a9b8d,0,.92), cream=mat(0xd9cba9,0,.72);
+const asphalt=mat(0x252d2c,0,.94), concrete=mat(0x9a9b8d,0,.92), cream=mat(0xd9cba9,0,.72);
+// PBR-style asphalt aggregate with subtle tyre wear and sealed repair patches.
+const roadCanvas=document.createElement('canvas');roadCanvas.width=1024;roadCanvas.height=1024;
+const roadCtx=roadCanvas.getContext('2d');
+roadCtx.fillStyle='#353a38';roadCtx.fillRect(0,0,1024,1024);
+for(let i=0;i<42000;i++){
+ const shade=62+Math.floor(Math.random()*48),alpha=.08+Math.random()*.18,size=.35+Math.random()*2.1;
+ roadCtx.fillStyle='rgba('+shade+','+shade+','+shade+','+alpha+')';
+ roadCtx.fillRect(Math.random()*1024,Math.random()*1024,size,size);
+}
+// Faint longitudinal tyre-polish bands and irregular maintenance seams.
+for(const band of [345,382,642,679]){
+ const grad=roadCtx.createLinearGradient(0,band-34,0,band+34);
+ grad.addColorStop(0,'rgba(10,14,13,0)');
+ grad.addColorStop(.5,'rgba(13,17,16,.22)');
+ grad.addColorStop(1,'rgba(10,14,13,0)');
+ roadCtx.fillStyle=grad;roadCtx.fillRect(0,band-34,1024,68);
+}
+roadCtx.strokeStyle='rgba(18,23,21,.28)';roadCtx.lineWidth=7;
+roadCtx.beginPath();roadCtx.moveTo(80,210);roadCtx.lineTo(430,226);roadCtx.lineTo(610,218);roadCtx.stroke();
+roadCtx.beginPath();roadCtx.moveTo(520,815);roadCtx.lineTo(780,802);roadCtx.lineTo(950,808);roadCtx.stroke();
+const roadTexture=new THREE.CanvasTexture(roadCanvas);
+roadTexture.wrapS=roadTexture.wrapT=THREE.RepeatWrapping;
+roadTexture.repeat.set(1,1);roadTexture.colorSpace=THREE.SRGBColorSpace;roadTexture.anisotropy=4;
+asphalt.map=roadTexture;asphalt.roughnessMap=roadTexture;asphalt.needsUpdate=true;
 box(scene,54,.12,20,asphalt,0,-.015,-9);
 box(scene,33,.16,10,concrete,0,.015,4);
 for(let x=-23;x<=23;x+=5){
@@ -895,7 +919,7 @@ const terminalWorld=createTerminalWorld(THREE,scene,{box,cylinder,mat});
 
 // Scheduled-looking coach traffic on the public road adds a moving fleet layer.
 // It is independent of the player's manually driven lead coach.
-const roadCoach=createCoach({paint:0xe5e4dc,accent:0x9b3430,position:[-34,.02,15.5],scale:.82,model:'JETBUS 5 SHD'});
+const roadCoach=createCoach({paint:0xe5e4dc,accent:0x9b3430,position:[-23,.02,15.5],scale:.82,model:'JETBUS 5 SHD'});
 roadCoach.rotation.y=0;
 roadCoach.userData.roadProgress=0;
 roadCoach.userData.roadSpeed=4.6;
@@ -937,9 +961,9 @@ function animate(){
   const active=indicatorOn&&(vehicleLights.indicator==='both'||vehicleLights.indicator=== (side<0?'left':'right'));
   mesh.material.emissiveIntensity=active?2.8:0;
  });
- const roadProgress=(roadCoach.userData.roadProgress+roadCoach.userData.roadSpeed*dt)%68;
+ const roadProgress=(roadCoach.userData.roadProgress+roadCoach.userData.roadSpeed*dt)%46;
  roadCoach.userData.roadProgress=roadProgress;
- roadCoach.position.x=-34+roadProgress;
+ roadCoach.position.x=-23+roadProgress;
  roadCoach.userData.wheels.forEach(w=>{w.rotation.z-=roadCoach.userData.roadSpeed*dt*1.8;});
  if(driveState.active){
   // Brake input takes priority over throttle; acceleration and braking have distinct rates.
