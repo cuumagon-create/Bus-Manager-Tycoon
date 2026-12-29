@@ -523,6 +523,14 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  // Wheel assemblies: tire, rim, hub and lug nuts share one pivot so the
  // complete wheel rotates together instead of leaving a stationary hub.
  const wheelAssemblies=[];
+ // Shared tyre and brake details keep the six-wheel coach readable without
+ // multiplying unique geometry or materials on mobile devices.
+ const treadBlockGeometry=new THREE.BoxGeometry(.15,.055,.255);
+ const rimVentGeometry=new THREE.BoxGeometry(.045,.095,.018);
+ const ventMat=mat(0x111817,.28,.46);
+ const brakeDiscMat=mat(0x737c78,.78,.34);
+ const brakeDiscGeometry=new THREE.TorusGeometry(.305,.018,6,32);
+ const caliperMat=mat(0x9b3c2d,.38,.42);
  for(const x of [-2.75,-1.75,2.75]){
   for(const side of [-1,1]){
    const z=side*1.19;
@@ -531,12 +539,30 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
    wheel.position.set(x,.55,z);g.add(wheel);wheelAssemblies.push(wheel);
    const tire=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.24,32),rubber);
    tire.rotation.x=Math.PI/2;tire.castShadow=true;wheel.add(tire);
+   // Individual shoulder tread blocks wrap around the tyre circumference.
+   for(let tread=0;tread<18;tread++){
+    const angle=tread*Math.PI*2/18;
+    const block=new THREE.Mesh(treadBlockGeometry,rubber);
+    block.position.set(Math.cos(angle)*.487,Math.sin(angle)*.487,0);
+    block.rotation.z=angle+Math.PI/2;wheel.add(block);
+   }
+   const brakeDisc=new THREE.Mesh(brakeDiscGeometry,brakeDiscMat);
+   brakeDisc.position.z=side*.132;wheel.add(brakeDisc);
+   const caliper=box(wheel,.12,.25,.065,caliperMat,.31,-.04,side*.145);
+   caliper.rotation.z=-.28;
    const sidewall=new THREE.Mesh(new THREE.TorusGeometry(.405,.022,6,32),mat(0x171b1a,0,.82));
    sidewall.position.z=side*.126;wheel.add(sidewall);
    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.255,24),chrome);
    hub.rotation.x=Math.PI/2;hub.position.z=side*.012;wheel.add(hub);
    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.27,16),trim);
    cap.rotation.x=Math.PI/2;cap.position.z=side*.02;wheel.add(cap);
+   // Dark radial cooling apertures make the alloy wheel read as a real rim.
+   for(let vent=0;vent<8;vent++){
+    const angle=vent*Math.PI/4;
+    const slot=new THREE.Mesh(rimVentGeometry,ventMat);
+    slot.position.set(Math.cos(angle)*.185,Math.sin(angle)*.185,side*.151);
+    slot.rotation.z=angle+Math.PI/2;wheel.add(slot);
+   }
    const rimRing=new THREE.Mesh(new THREE.TorusGeometry(.19,.018,6,24),trim);
    rimRing.position.z=side*.137;wheel.add(rimRing);
    for(let bolt=0;bolt<8;bolt++){
