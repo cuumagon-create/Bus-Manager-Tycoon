@@ -3,19 +3,35 @@
 .modal-backdrop{position:fixed;inset:0;background:#020806d9;display:none;align-items:center;justify-content:center;padding:18px;z-index:20;backdrop-filter:blur(8px)}.modal-backdrop.open{display:flex}.modal-card{width:min(560px,100%);background:linear-gradient(145deg,#132820,#091511);border:1px solid #d6ad6255;padding:22px;box-shadow:0 24px 80px #0009}.modal-close{border:1px solid #ffffff25;background:#ffffff08;color:#f1e9d6;font-size:25px;width:34px;height:34px;cursor:pointer}.route-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}.route-form label{display:flex;flex-direction:column;gap:7px;font-size:8px;letter-spacing:1.2px;color:#a9b8ae;font-weight:700}.route-form input,.route-form select{width:100%;min-width:0;background:#07130f;border:1px solid #334a3e;color:#f2f4ee;padding:12px;font:500 12px 'DM Sans';border-radius:0;outline:none}.route-form input:focus,.route-form select:focus{border-color:#d6ad62}.full-field{grid-column:1/-1}.form-note{grid-column:1/-1;color:#8b9b93;font-size:10px;line-height:1.5;margin:0}.route-form button{cursor:pointer}.route-form button b{float:right;font-size:16px}@media(max-width:520px){.modal-card{padding:17px}.route-form{grid-template-columns:1fr}.route-form .full-field{grid-column:auto}}
 .management-meta{display:flex;gap:10px;margin:12px 0 14px}.management-meta span{flex:1;padding:10px 12px;border:1px solid rgba(210,190,145,.16);border-radius:10px;background:rgba(255,255,255,.025);font-size:10px;letter-spacing:.08em;color:#9eaaa2}.management-meta b{display:block;margin-top:5px;color:#e7d2a3;font-size:13px;letter-spacing:.04em}
 
-/* Hybrid driving HUD */
+/* Hybrid driving HUD: left thumb steering, right thumb pedals */
 .drive-mode-toggle{position:absolute;z-index:4;right:14px;top:14px;padding:10px 13px;border:1px solid #d6ad6280;background:#071b16e8;color:#f1d49a;font:700 9px 'DM Sans';letter-spacing:1px;cursor:pointer}
 .drive-hud{position:absolute;z-index:5;inset:0;display:none;pointer-events:none}
 .drive-hud.active{display:block}
 .drive-speed{position:absolute;right:16px;top:60px;display:flex;flex-direction:column;align-items:center;padding:9px 14px;background:#071b16e8;border:1px solid #d6ad6270;color:#f4e5c3;min-width:76px}
 .drive-speed strong{font:800 27px 'Barlow Condensed'}
 .drive-speed span{font-size:8px;letter-spacing:1.2px;color:#a9b8ae}
-.drive-pad{position:absolute;right:16px;bottom:56px;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:7px;pointer-events:auto}
-.drive-pad button{border:1px solid #ffffff75;border-radius:50%;background:#0b1b17c9;color:#fff;font-size:18px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none}
-.drive-pad button:active{background:#d6ad62;color:#101710}
-.drive-pad button[data-drive="left"]{grid-column:1;grid-row:1}
-.drive-pad button[data-drive="forward"]{grid-column:2;grid-row:1}
-.drive-pad button[data-drive="right"]{grid-column:3;grid-row:1}
-.drive-pad button[data-drive="brake"]{grid-column:2;grid-row:2}
-.drive-exit{position:absolute;left:14px;bottom:16px;pointer-events:auto;padding:11px 13px;border:1px solid #ffffff65;background:#071b16e8;color:#f1d49a;font:700 8px 'DM Sans';letter-spacing:.8px}
-@media(max-width:600px){.drive-mode-toggle{top:12px;right:10px;padding:9px 10px;font-size:8px}.drive-pad{right:12px;bottom:52px;grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,43px);gap:5px}.drive-speed{top:56px;right:12px}.drive-exit{left:10px;bottom:12px;font-size:7px}}
+.drive-joystick{position:absolute;left:18px;bottom:24px;width:142px;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.joystick-ring{width:112px;height:112px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle,#263d35b8 0 42%,#071b16b8 43% 100%);border:2px solid #d6ad6280;box-shadow:0 5px 20px #0008,inset 0 0 0 8px #ffffff0b}
+.joystick-knob{position:absolute;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#f0d49b,#a87c35);border:2px solid #fff2d2;box-shadow:0 3px 10px #0009;pointer-events:none}
+.joystick-mark{position:absolute;top:47%;font-size:11px;color:#f4e5c3a8}
+.joystick-mark.left{left:9px}.joystick-mark.right{right:9px}
+.drive-joystick small{font:700 8px 'DM Sans';letter-spacing:1.4px;color:#f4e5c3;text-shadow:0 1px 4px #000}
+.drive-pedals{position:absolute;right:16px;bottom:24px;display:flex;align-items:flex-end;gap:9px;pointer-events:auto}
+.drive-pedals button{touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid #ffffff70;color:#fff;font:800 10px 'DM Sans';letter-spacing:.7px;box-shadow:0 4px 12px #0008}
+.drive-pedals button:active{filter:brightness(1.35);transform:translateY(2px)}
+.pedal.gas{width:62px;height:112px;border-radius:12px;background:linear-gradient(160deg,#267b50eF,#0d3828ef);border-color:#8de0ae}
+.pedal.brake{width:62px;height:92px;border-radius:12px;background:linear-gradient(160deg,#a7473def,#4d1717ef);border-color:#f0a19a}
+.pedal.handbrake{width:54px;height:62px;border-radius:10px;background:linear-gradient(160deg,#b47a32ef,#50300eef);font-size:8px}
+.drive-exit{position:absolute;left:14px;top:14px;pointer-events:auto;padding:11px 13px;border:1px solid #ffffff65;background:#071b16e8;color:#f1d49a;font:700 8px 'DM Sans';letter-spacing:.8px}
+@media(max-width:600px){
+ .drive-mode-toggle{top:12px;right:10px;padding:9px 10px;font-size:8px}
+ .drive-speed{top:55px;right:12px;min-width:66px;padding:6px 10px}
+ .drive-joystick{left:8px;bottom:17px;width:126px}
+ .joystick-ring{width:102px;height:102px}
+ .joystick-knob{width:44px;height:44px}
+ .drive-pedals{right:9px;bottom:18px;gap:6px}
+ .pedal.gas{width:54px;height:102px}
+ .pedal.brake{width:54px;height:84px}
+ .pedal.handbrake{width:48px;height:58px;font-size:7px}
+ .drive-exit{left:10px;top:10px;font-size:7px}
+}
