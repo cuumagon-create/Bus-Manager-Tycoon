@@ -160,10 +160,24 @@ const terminal=new THREE.Group(); scene.add(terminal);
 box(terminal,19,3.3,5.2,mat(0xd8c9a7),-6,1.65,-15);
 box(terminal,20,.22,6.4,mat(0x18332d,.25,.38),-6,3.35,-13.8);
 box(terminal,21,.16,7.2,mat(0x101d1a,.35,.42),-6,3.55,-13.8);
-for(let x=-15;x<=3;x+=3){
- box(terminal,.14,2.7,.13,mat(0xb7a987),x,1.35,-10.55);
- box(terminal,2.55,2.05,.045,mat(0x28474a,.35,.18),x+1.45,1.55,-10.48);
+// Deep-framed terminal glazing: six correctly aligned bays, bronze mullions,
+ // stone sills and transoms give the frontage a proper architectural rhythm.
+const facadeFrame=mat(0x34433d,.62,.32),facadeStone=mat(0xb7a987,.08,.72);
+for(let x=-15;x<=0;x+=3){
+ const cx=x+1.45;
+ box(terminal,.14,2.7,.13,facadeStone,x,1.35,-10.55);
+ box(terminal,2.55,2.05,.045,mat(0x28474a,.35,.18),cx,1.55,-10.48);
+ // Recessed metal frame sits just proud of the glass.
+ box(terminal,.085,2.16,.075,facadeFrame,cx-1.31,1.55,-10.545);
+ box(terminal,.085,2.16,.075,facadeFrame,cx+1.31,1.55,-10.545);
+ box(terminal,2.7,.085,.075,facadeFrame,cx,2.63,-10.545);
+ box(terminal,2.7,.11,.09,facadeStone,cx,.46,-10.55);
+ box(terminal,.055,1.98,.065,facadeFrame,cx,1.55,-10.55);
+ box(terminal,2.48,.055,.065,facadeFrame,cx,1.48,-10.55);
 }
+// Continuous granite-look base course and a slim fascia cap anchor the facade.
+box(terminal,19.15,.24,.16,facadeStone,-6,.16,-10.59);
+box(terminal,19.3,.12,.18,facadeFrame,-6,3.22,-10.56);
 box(terminal,4,.72,.12,mat(0x0d211d),-6,2.65,-10.42);
 box(terminal,3.7,.07,.05,mat(0xd6ad62,.5,.3),-6,2.25,-10.32);
 const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;
