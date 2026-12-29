@@ -862,6 +862,16 @@ for(const x of [3.9,-3.92])for(const side of [-1,1]){
  lampMesh.position.set(x,1.62,side*.96);bus.add(lampMesh);indicatorLamps.push({mesh:lampMesh,side});
 }
 const vehicleLights={headlights:false,indicator:'off'};
+ // Rear lighting is driven by the same brake and gear state as the touch controls.
+ const brakeLampMaterial=new THREE.MeshStandardMaterial({color:0x9d171c,emissive:0xff1717,emissiveIntensity:.16,roughness:.24});
+ const reverseLampMaterial=new THREE.MeshStandardMaterial({color:0xe8eee5,emissive:0xd9f4ff,emissiveIntensity:.08,roughness:.2});
+ const brakeLamps=[],reverseLamps=[];
+ for(const side of [-1,1]){
+  const brakeLamp=new THREE.Mesh(new THREE.BoxGeometry(.035,.095,.19),brakeLampMaterial.clone());
+  brakeLamp.position.set(-4.035,1.42,side*.94);bus.add(brakeLamp);brakeLamps.push(brakeLamp);
+  const reverseLamp=new THREE.Mesh(new THREE.BoxGeometry(.035,.075,.14),reverseLampMaterial.clone());
+  reverseLamp.position.set(-4.04,1.22,side*.94);bus.add(reverseLamp);reverseLamps.push(reverseLamp);
+ }
 // Hybrid driving: direct control of the lead coach.
 const driveState={active:false,forward:false,reverse:false,brake:false,handbrake:false,steer:0,speed:0};
 const driveHud=document.querySelector('#driveHud');
@@ -1029,6 +1039,9 @@ function animate(){
   const active=indicatorOn&&(vehicleLights.indicator==='both'||vehicleLights.indicator=== (side<0?'left':'right'));
   mesh.material.emissiveIntensity=active?2.8:0;
  });
+ // Brake lamps brighten under service/parking brake; white reverse lamps follow R gear.
+ brakeLamps.forEach(lamp=>{lamp.material.emissiveIntensity=(driveState.brake||driveState.handbrake)?3.2:.16;});
+ reverseLamps.forEach(lamp=>{lamp.material.emissiveIntensity=driveState.reverse?2.4:.08;});
  const roadProgress=(roadCoach.userData.roadProgress+roadCoach.userData.roadSpeed*dt)%46;
  roadCoach.userData.roadProgress=roadProgress;
  roadCoach.position.x=-23+roadProgress;
