@@ -328,7 +328,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  const profile=COACH_PROFILES[model]||COACH_PROFILES['JETBUS 5 SHD'];
  const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.set(scale*lengthScale,scale*1.24,scale*1.04);g.userData.model=model;
  if(model==='JETBUS 5 SHD')g.userData.spec=INITIAL_BIG_BUS_AKAP;
- const body=mat(paint,.62,.2), lower=mat(0x202725,.28,.36), luggageDoorMat=mat(0x303936,.32,.4), luggageInsetMat=mat(0x242c29,.18,.48), windowGasket=mat(0x101a1b,.22,.34), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.32,roughness:.105,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.35}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.58,.24);body.envMapIntensity=1.2;trim.envMapIntensity=1.1;
+ const body=new THREE.MeshPhysicalMaterial({color:paint,metalness:.48,roughness:.235,clearcoat:.88,clearcoatRoughness:.16,envMapIntensity:1.65}), lower=mat(0x202725,.28,.36), luggageDoorMat=mat(0x303936,.32,.4), luggageInsetMat=mat(0x242c29,.18,.48), windowGasket=mat(0x101a1b,.22,.34), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.32,roughness:.105,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.35}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=new THREE.MeshPhysicalMaterial({color:accent,metalness:.66,roughness:.22,clearcoat:.72,clearcoatRoughness:.18,envMapIntensity:1.55});
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
  // Smooth multi-section coach shell: rounded roof shoulders and tapered front/rear.
  // The ring-based surface removes the flat extruded slab look while staying mobile-friendly.
