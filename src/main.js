@@ -384,7 +384,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  maskCtx.fillStyle='#ffffff';maskCtx.fillRect(0,0,windowMaskCanvas.width,windowMaskCanvas.height);
  maskCtx.globalCompositeOperation='destination-out';
  const maskRect=(x,y,w,h,r=8)=>{
-  const px=(x+4.1)/8.2*windowMaskCanvas.width;
+  const px=(x-w/2+4.1)/8.2*windowMaskCanvas.width;
   const py=(4.5-(y+h/2))/4.5*windowMaskCanvas.height;
   const pw=w/8.2*windowMaskCanvas.width,ph=h/4.5*windowMaskCanvas.height;
   maskCtx.beginPath();maskCtx.roundRect(px,py,pw,ph,r);maskCtx.fill();
