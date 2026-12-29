@@ -465,6 +465,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  steeringColumn.rotation.z=Math.PI/2;steeringColumn.position.set(3.28,1.91,-.42);g.add(steeringColumn);
  const steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.235,.035,10,32),rubber);
  steeringWheel.rotation.y=Math.PI/2;steeringWheel.position.set(3.105,2.02,-.42);g.add(steeringWheel);
+ g.userData.steeringWheel=steeringWheel;
  const wheelHub=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.065,16),chrome);
  wheelHub.rotation.z=Math.PI/2;wheelHub.position.set(3.105,2.02,-.42);g.add(wheelHub);
  for(const angle of [0,Math.PI*.67,Math.PI*1.33]){
@@ -1091,7 +1092,15 @@ function animate(){
   camera.position.lerp(desiredCamera,followBlend);
  }
  controls.update();
- bus.userData.wheels.forEach(w=>{w.rotation.z+=driveState.active?driveState.speed*dt*1.8:t*.0008;});
+ bus.userData.wheels.forEach(w=>{
+  w.rotation.z+=driveState.active?driveState.speed*dt*1.8:t*.0008;
+  // Only the forward axle pivots into the turn; rear axles remain aligned.
+  w.rotation.y=w.position.x>2.5&&driveState.active?driveState.steer*.42:0;
+ });
+ if(bus.userData.steeringWheel){
+  const steeringTarget=driveState.active? -driveState.steer*.72:0;
+  bus.userData.steeringWheel.rotation.x=THREE.MathUtils.damp(bus.userData.steeringWheel.rotation.x,steeringTarget,10,dt);
+ }
  renderer.render(scene,camera);
 }
 animate();
