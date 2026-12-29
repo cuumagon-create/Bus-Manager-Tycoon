@@ -27,7 +27,7 @@ export function createTerminalWorld(THREERef, scene, helpers) {
   const addBox = (parent, w, h, d, material, x, y, z, bevel = 0) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
     mesh.position.set(x, y, z);
-    mesh.castShadow = true;
+    mesh.castShadow = false;
     mesh.receiveShadow = true;
     parent.add(mesh);
     return mesh;
@@ -129,6 +129,23 @@ export function createTerminalWorld(THREERef, scene, helpers) {
   }
   for(let x=-26;x<=26;x+=2.8) {
     addBox(scene,.16,.12,.24,mat(0x65716a),x,.13,20.05);
+  }
+
+  // Road paint: double centre line, shoulder edge lines and directional arrows.
+  for (const x of [-.16,.16]) {
+    for (let z=12.2;z<19;z+=2.6) addBox(scene,.075,.018,1.35,shared.gold,x,.071,z);
+  }
+  for (const x of [-27.8,27.8]) addBox(scene,.09,.025,7.2,shared.white,x,.072,15.5);
+  for (const x of [-8,0,8]) {
+    const arrow=new THREE.Group();arrow.position.set(x,.075,15.5);scene.add(arrow);
+    addBox(arrow,.11,.018,1.25,shared.white,0,0,0);
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(.34,.7,3),shared.white);
+    tip.rotation.x=-Math.PI/2;tip.position.set(0,.01,.78);arrow.add(tip);
+  }
+  // Drain covers and storm-water channels along the forecourt edge.
+  for(let x=-25;x<=25;x+=5){
+    addBox(scene,.95,.025,.42,mat(0x414945,.3,.72),x,.075,20.45);
+    for(let slot=-3;slot<=3;slot++) addBox(scene,.055,.012,.32,shared.dark,x+slot*.12,.092,20.45);
   }
 
   // Detailed low-rise city blocks beyond the terminal perimeter.
