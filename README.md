@@ -75,3 +75,11 @@ This is a single-browser prototype. Save data is local to the browser/device. Au
 - Added a moving coach on the public terminal road, separate from manual driving mode.
 - Added procedural sky-based reflections for coach paint, glass and metal trim.
 - Added fine asphalt texture and tuned mobile shadow-map cost.
+
+
+## 0.14.0 — Driving and road pass
+
+- Chase camera now follows the coach heading during turns.
+- Driving bounds extend from the terminal bays to the outer road corridor.
+- Added centre lines, edge lines, directional arrows and drainage details.
+- Reduced shadow casting on small decorative terminal geometry for mobile performance.
