@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07110f" />
+  <title>Bus Manager Tycoon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">BT</div>
+        <div><div class="brand-name">BUS MANAGER <span>TYCOON</span></div><div class="brand-sub">INDONESIAN COACH COMPANY SIMULATOR</div></div>
+      </div>
+      <div class="top-actions">
+        <div class="online-pill"><i></i> SIMULATION ONLINE</div>
+        <div class="profile"><div class="avatar">K</div><span>KEPENG TRANS</span></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> YOUR COMPANY • SEASON 01</div>
+          <h1>BUILD YOUR<br><em>BUS EMPIRE.</em></h1>
+          <p>Kelola armada, buka trayek, layani penumpang, dan bangun perusahaan otobus terbesar di Indonesia.</p>
+          <div class="hero-buttons">
+            <button class="btn-primary" id="dispatchBtn">JEDA OPERASIONAL <b>Ⅱ</b></button>
+            <button class="btn-ghost" id="garageBtn">LIHAT GARASI</button>
+          </div>
+        </div>
+        <div class="hero-scene">
+          <div class="scene-label"><span class="live-dot"></span> INDONESIA TERMINAL <small>FREE 3D CAMERA · DRAG / PINCH</small></div>
+          <canvas id="busScene"></canvas>
+          <div class="scene-footer"><span>FLEET #001</span><strong>EXECUTIVE COACH</strong><span>PUTAR · GESER · ZOOM</span></div>
+        </div>
+      </section>
+
+      <section class="operation-strip"><div><span class="eyebrow">WAKTU DUNIA</span><strong id="gameClock">HARI 01 · 08:00</strong></div><div><span class="eyebrow">SISTEM OPERASIONAL</span><strong id="autoStatus">● OTOMATIS AKTIF</strong></div><div><span class="eyebrow">LABA / RUGI SIMULASI</span><strong id="dailyIncome">Rp 0</strong></div></section>
+      <section class="stats-grid">
+        <article class="stat-card"><div class="stat-label">SALDO PERUSAHAAN</div><div class="stat-value" id="money">Rp 2.500.000.000</div><div class="stat-foot positive">● Kondisi keuangan sehat</div></article>
+        <article class="stat-card"><div class="stat-label">TOTAL ARMADA</div><div class="stat-value" id="fleetCount">3 <small>BUS</small></div><div class="stat-foot">2 beroperasi · 1 di garasi</div></article>
+        <article class="stat-card"><div class="stat-label">PENUMPANG HARI INI</div><div class="stat-value" id="passengers">184</div><div class="stat-foot positive">↑ 12% dari kemarin</div></article>
+        <article class="stat-card"><div class="stat-label">REPUTASI PO</div><div class="stat-value">4.8 <small>/ 5.0</small></div><div class="rating-bar"><span></span></div><div class="stat-foot">Perusahaan terpercaya</div></article>
+      </section>
+
+      <section class="content-grid">
+        <div class="panel fleet-panel" id="garage">
+          <div class="panel-heading"><div><div class="eyebrow">MANAJEMEN ARMADA</div><h2>BUS FLEET</h2></div><button class="text-button" id="buyBus">+ BELI BUS</button></div>
+          <div class="fleet-list" id="fleetList">
+            <div class="bus-row"><div class="bus-thumb gold">BUS</div><div class="bus-info"><strong>Executive Coach 001</strong><span>Mercedes-Benz OH 1626 • Scania body</span><small class="status-running">● BEROPERASI · SURABAYA — MALANG</small></div><b class="bus-price">AKTIF</b></div>
+            <div class="bus-row"><div class="bus-thumb silver">BUS</div><div class="bus-info"><strong>Executive Coach 002</strong><span>Hino RM 280 • Premium Class</span><small class="status-running">● BEROPERASI · SURABAYA — SOLO</small></div><b class="bus-price">AKTIF</b></div>
+            <div class="bus-row"><div class="bus-thumb dark">BUS</div><div class="bus-info"><strong>Executive Coach 003</strong><span>Mercedes-Benz OH 1526 • Legacy</span><small class="status-idle">● DI GARASI · SIAP JALAN</small></div><b class="bus-price">READY</b></div>
+          </div>
+        </div>
+
+        <div class="panel route-panel">
+          <div class="panel-heading"><div><div class="eyebrow">JARINGAN PERJALANAN</div><h2>ROUTE CONTROL</h2></div><span class="route-count">2 TRAYEK AKTIF</span></div>
+          <div class="route-card"><div class="route-top"><span class="route-tag">REGULER</span><span class="route-state">● BERJALAN</span></div><div class="route-line"><strong>SUB</strong><div class="route-track"><i></i><span>± 2 JAM 30 MENIT</span></div><strong>MLG</strong></div><div class="route-bottom"><span>Surabaya → Malang</span><b>Rp 85.000 / kursi</b></div></div>
+          <div class="route-card"><div class="route-top"><span class="route-tag premium">EXECUTIVE</span><span class="route-state">● BERJALAN</span></div><div class="route-line"><strong>SUB</strong><div class="route-track"><i></i><span>± 5 JAM 45 MENIT</span></div><strong> SLO</strong></div><div class="route-bottom"><span>Surabaya → Solo</span><b>Rp 165.000 / kursi</b></div></div>
+          <button class="btn-outline" id="newRoute">+ TAMBAH TRAYEK</button>
+        </div>
+      </section>
+
+      <section class="bottom-grid">
+        <div class="panel activity-panel"><div class="panel-heading"><div><div class="eyebrow">AKTIVITAS TERBARU</div><h2>OPERASIONAL</h2></div><span class="muted">HARI INI</span></div><div id="activity"><div class="activity-row"><span class="activity-icon">↗</span><div><strong>Bus 001 berangkat</strong><small>Trayek Surabaya — Malang · 08:00</small></div><b>+ Rp 2,8 jt</b></div><div class="activity-row"><span class="activity-icon">↗</span><div><strong>Bus 002 berangkat</strong><small>Trayek Surabaya — Solo · 07:30</small></div><b>+ Rp 4,1 jt</b></div><div class="activity-row"><span class="activity-icon expense">−</span><div><strong>Pengisian bahan bakar</strong><small>Bus 001 · Solar 180 liter</small></div><b class="negative">− Rp 1,2 jt</b></div></div></div>
+        <div class="panel quick-panel"><div class="eyebrow">QUICK MANAGEMENT</div><h2>KEPUTUSAN PEMILIK</h2><div class="management-meta"><span>SDM <b id="driverCount">4 SOPIR</b></span><span>GARASI <b id="facilityLevel">LEVEL 1</b></span></div><button class="quick-action" id="hireDriver"><span>＋</span><div><strong>Rekrut sopir</strong><small>Tambah kru profesional</small></div><b>→</b></button><button class="quick-action" id="upgrade"><span>↗</span><div><strong>Upgrade fasilitas</strong><small>Kembangkan garasi PO</small></div><b>→</b></button></div>
+      </section>
+      <footer>BUS MANAGER TYCOON <span>EARLY DEVELOPMENT BUILD 0.4.0</span><span>© 2026</span></footer>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="routeModal" aria-hidden="true">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="routeModalTitle">
+      <div class="panel-heading"><div><div class="eyebrow">JARINGAN PERJALANAN</div><h2 id="routeModalTitle">BUKA TRAYEK BARU</h2></div><button class="modal-close" id="closeRoute" aria-label="Tutup">×</button></div>
+      <form id="routeForm" class="route-form">
+        <label>KOTA ASAL<select id="routeFrom" required><option>Surabaya</option><option>Jakarta</option><option>Bandung</option><option>Semarang</option><option>Yogyakarta</option><option>Malang</option><option>Solo</option><option>Denpasar</option></select></label>
+        <label>KOTA TUJUAN<select id="routeTo" required><option>Malang</option><option>Solo</option><option>Jakarta</option><option>Bandung</option><option>Semarang</option><option>Yogyakarta</option><option>Surabaya</option><option>Denpasar</option></select></label>
+        <label>HARGA TIKET (RUPIAH)<input id="routeFare" type="number" min="10000" step="5000" value="120000" required></label>
+        <label>DURASI PERJALANAN (MENIT)<input id="routeDuration" type="number" min="30" max="1440" step="15" value="180" required></label>
+        <label class="full-field">KELAS LAYANAN<select id="routeClass"><option>Reguler</option><option>Executive</option><option>Super Executive</option><option>Luxury</option></select></label>
+        <p class="form-note" id="routeFormNote">Trayek baru akan masuk ke simulasi operasional otomatis.</p>
+        <button class="btn-primary full-field" type="submit">BUKA TRAYEK <b>↗</b></button>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

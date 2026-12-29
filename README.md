@@ -1,0 +1,26 @@
+# Bus Manager Tycoon — Web 0.4.0
+
+Browser-first Indonesian bus company management prototype.
+
+## Features
+- Responsive dashboard for mobile and desktop browsers.
+- Free 3D terminal camera powered by Three.js OrbitControls.
+- Automatic in-game time and route operation simulation.
+- Purchase bus action and local browser save.
+- Route editor: choose Indonesian origin/destination, ticket price, trip duration and service class. New routes feed the automatic operating simulation.
+
+## Run locally
+1. Install Node.js 18 or newer.
+2. Run `npm install`.
+3. Run `npm run dev` and open the local URL shown by Vite.
+4. Production build: `npm run build`; deploy the generated `dist` folder.
+
+## Current limitations
+This is a single-browser prototype. Save data is local to the browser/device. Authentication, cloud saves, server-authoritative economy, multiplayer, detailed route maps and production 3D bus assets are not implemented yet. The 3D bus and terminal are original placeholder geometry, not licensed Bus Company Manager assets.
+
+
+## Build 0.4.0
+- Driver recruitment with hiring cost and daily payroll.
+- Garage facility upgrades up to level 5.
+- Higher garage levels reduce simulated fuel and crew operating costs.
+- These systems are currently local prototype simulation features.
