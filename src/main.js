@@ -610,13 +610,30 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
    arch.rotation.z=Math.PI;arch.position.set(x,.55,side*1.205);g.add(arch);
   }
  }
- // Roof fairings, air-conditioning pods and antenna
+ // Roof fairings, detailed HVAC pods, condenser grilles and antenna.
  const roofY=profile.roof+.06;
  box(g,6.3,.12,1.95,lower,-.15,roofY,0);
+ const acShell=mat(0xc6c8bd,.42,.4),acInset=mat(0x303b38,.28,.48),acGrille=mat(0x8e9a94,.62,.34);
+ const fanBladeMat=mat(0x596660,.48,.38);
+ const fanDiscGeometry=new THREE.CircleGeometry(.205,20);
+ const fanRingGeometry=new THREE.TorusGeometry(.215,.018,6,24);
  for(const x of [-1.5,0,1.35]){
-  const ac=box(g,1.0,.24,.72,mat(0xc6c8bd,.4,.45),x,roofY+.18,0);
-  ac.geometry=new THREE.BoxGeometry(.9,.22,.68);
-  for(let i=-2;i<=2;i++) box(g,.025,.015,.55,lower,x+i*.13,roofY+.30,0);
+  box(g,.98,.25,.78,acShell,x,roofY+.19,0);
+  roundedPanel(g,.78,.17,.055,acInset,x,roofY+.20,.397,'side',1);
+  roundedPanel(g,.78,.17,.055,acInset,x,roofY+.20,-.397,'side',-1);
+  for(const side of [-1,1]){
+   for(let k=-3;k<=3;k++) box(g,.018,.12,.018,acGrille,x+k*.105,roofY+.20,side*.412);
+  }
+  const fan=new THREE.Mesh(fanDiscGeometry,acInset);
+  fan.rotation.x=-Math.PI/2;fan.position.set(x,roofY+.322,0);g.add(fan);
+  const fanRing=new THREE.Mesh(fanRingGeometry,chrome);
+  fanRing.rotation.x=-Math.PI/2;fanRing.position.set(x,roofY+.326,0);g.add(fanRing);
+  for(let blade=0;blade<4;blade++){
+   const a=blade*Math.PI/2;
+   const vane=box(g,.25,.018,.055,fanBladeMat,x+Math.cos(a)*.07,roofY+.335,Math.sin(a)*.07);
+   vane.rotation.y=-a;
+  }
+  box(g,.9,.025,.82,chrome,x,roofY+.325,0);
  }
  cylinder(g,.025,.025,.5,chrome,-2.9,roofY+.36,.35,8);
  // Gold livery, luggage-bay seams and readable company branding on both sides.
