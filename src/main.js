@@ -7,7 +7,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#10251f');
 scene.fog = new THREE.Fog('#10251f', 34, 100);
 const camera = new THREE.PerspectiveCamera(39, 1, .1, 180);
-camera.position.set(12, 8, 15);
+camera.position.set(10, 6.2, 12.5);
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.shadowMap.enabled = true;
@@ -103,8 +103,15 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
  box(g,6.95,.08,2.39,lower,-.05,.78,0);
  // Front/rear caps and large panoramic windscreen
  box(g,.16,1.28,2.2,body,3.72,1.55,0);
- box(g,.10,1.08,2.08,glass,3.82,2.48,0);
+ const windshield=box(g,.10,1.08,2.08,glass,3.77,2.48,0);
+ windshield.rotation.z=.105;
  box(g,.12,.13,2.24,lower,3.82,3.08,0);
+ // Distinctive upper destination panel and wipers on the front glass.
+ box(g,.12,.25,1.58,lower,3.82,3.04,0);
+ for(const z of [-.58,.58]){
+  const wiper=box(g,.035,.025,.62,chrome,3.835,2.02,z);
+  wiper.rotation.x=(z<0?-.08:.08);
+ }
  box(g,.10,.95,2.1,glass,-3.72,2.45,0);
  // Side passenger windows, pillars, luggage doors and side mirrors
  for(const side of [-1,1]){
@@ -203,7 +210,7 @@ function setDriveMode(active){
  driveHud.setAttribute('aria-hidden',String(!active));
  driveToggle.textContent=active?'MODE MENGEMUDI':'MODE MANAJEMEN';
  driveToggle.setAttribute('aria-pressed',String(active));
- if(active){controls.target.copy(bus.position).add(new THREE.Vector3(0,1.4,0));camera.position.copy(bus.position).add(new THREE.Vector3(9,6,11));controls.update();}
+ if(active){controls.target.copy(bus.position).add(new THREE.Vector3(0,1.4,0));camera.position.copy(bus.position).add(new THREE.Vector3(7.5,4.2,8.5));controls.update();}
  else{driveState.forward=false;driveState.brake=false;driveState.handbrake=false;driveState.steer=0;driveState.speed=0;joystickKnob.style.transform='translate(0px, 0px)';driveSpeed.textContent='0';}
 }
 driveToggle.addEventListener('click',()=>setDriveMode(!driveState.active));
