@@ -192,6 +192,7 @@ export function createTerminalWorld(THREERef, scene, helpers) {
   };
   function makeTrafficVehicle(type, color, x, z, direction, speed){
     const vehicle=new THREE.Group();
+    const wheelMeshes=[];
     const bodyMat=new THREE.MeshStandardMaterial({color,metalness:.48,roughness:.3});
     const length=type==='van'?3.8:3.15, height=type==='van'?1.65:1.35;
     const glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.28,roughness:.14,clearcoat:1,clearcoatRoughness:.08});
@@ -210,7 +211,7 @@ export function createTerminalWorld(THREERef, scene, helpers) {
         const arch=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,8,24,Math.PI),chrome);
         arch.rotation.z=Math.PI;arch.position.set(wx,.43,side*.75);vehicle.add(arch);
         const tire=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.19,24),shared.rubber);
-        tire.rotation.x=Math.PI/2;tire.position.set(wx,.39,side*.76);vehicle.add(tire);
+        tire.rotation.x=Math.PI/2;tire.position.set(wx,.39,side*.76);vehicle.add(tire);wheelMeshes.push(tire);
         const hub=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.195,20),chrome);
         hub.rotation.x=Math.PI/2;hub.position.set(wx,.39,side*.76);vehicle.add(hub);
         const cap=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.2,16),shared.dark);
@@ -230,7 +231,7 @@ export function createTerminalWorld(THREERef, scene, helpers) {
     vehicle.position.set(x,0,z);
     vehicle.rotation.y=direction>0?0:Math.PI;
     scene.add(vehicle);
-    traffic.push({group:vehicle,speed,direction,originZ:z});
+    traffic.push({group:vehicle,wheels:wheelMeshes,speed,direction,originZ:z});
   }
   makeTrafficVehicle('car',0xd9d9d0,-24,13.8,1,5.2);
   makeTrafficVehicle('van',0x315c79,8,17.2,-1,4.2);
@@ -277,6 +278,7 @@ export function createTerminalWorld(THREERef, scene, helpers) {
         if(item.direction>0 && item.group.position.x>31) item.group.position.x=-31;
         if(item.direction<0 && item.group.position.x<-31) item.group.position.x=31;
         item.group.position.z=item.originZ+Math.sin(elapsed*1.4+item.speed)*.018;
+        item.wheels.forEach(wheel=>{wheel.rotation.z-=item.speed*item.direction*dt*2.8;});
       }
       for(const walker of walkers){
         const range=walker.to-walker.from;
