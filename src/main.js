@@ -1,57 +1,168 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-// --- 3D Indonesia terminal scene + free camera ---
+// --- Bus Manager Tycoon: upgraded Indonesian terminal scene ---
 const canvas = document.querySelector('#busScene');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#10251f');
-scene.fog = new THREE.Fog('#10251f', 24, 65);
-const camera = new THREE.PerspectiveCamera(42, 1, .1, 120);
-camera.position.set(9, 7, 12);
+scene.fog = new THREE.Fog('#10251f', 34, 100);
+const camera = new THREE.PerspectiveCamera(39, 1, .1, 180);
+camera.position.set(12, 8, 15);
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
-scene.add(new THREE.HemisphereLight(0xcce7df, 0x1a2922, 2.0));
-const sun = new THREE.DirectionalLight(0xffe0a6, 3.1); sun.position.set(8,14,7); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
-const fill = new THREE.DirectionalLight(0x79a9c4, 1.0); fill.position.set(-8,5,-7); scene.add(fill);
+renderer.toneMappingExposure = 1.08;
+scene.add(new THREE.HemisphereLight(0xd9eee7, 0x263329, 1.8));
+const sun = new THREE.DirectionalLight(0xffe5bd, 3.0);
+sun.position.set(12, 20, 10); sun.castShadow = true;
+sun.shadow.mapSize.set(1536,1536); sun.shadow.camera.left=-28; sun.shadow.camera.right=28; sun.shadow.camera.top=28; sun.shadow.camera.bottom=-28;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0x86b7d0, .85); fill.position.set(-12,8,-12); scene.add(fill);
 const mat=(color,metalness=0,roughness=.55)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
-function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x263b31,0,.95)); ground.rotation.x=-Math.PI/2; ground.position.y=-.08; ground.receiveShadow=true; scene.add(ground);
-// Terminal forecourt and road
-const asphalt=mat(0x252e2b,0,.9), concrete=mat(0x8a9187,0,.9), roof=mat(0x263b35,.35,.4), cream=mat(0xd8c69c,.1,.6);
-box(scene,34,.12,10,asphalt,0,0,-7);
-for(let x=-15;x<16;x+=3) box(scene,1.2,.015,.12,cream,x,.07,-7);
-box(scene,20,.22,5,concrete,-1,.02,2);
-// terminal building, canopy and columns
-box(scene,12,1.6,3.2,cream,-5,.9,-2.1);
-box(scene,12,.18,4.5,roof,-5,1.85,-2.0);
-for(let x=-10;x<1;x+=2.5) box(scene,.16,1.8,.16,mat(0xb7a987),x,.9,-.25);
-box(scene,3,.65,.08,mat(0x102a27),-5,1.05,-.43);
-// Indonesian tropical landscaping
-const trunk=mat(0x76543a), leaves=mat(0x286347);
-for(const [x,z] of [[-14,4],[12,4],[-13,-12],[13,-12],[-17,-2],[16,-2]]){
- const t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2.2,8),trunk);t.position.set(x,1.05,z);t.castShadow=true;scene.add(t);
- for(let i=0;i<6;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.5,2.4,7),leaves);leaf.position.set(x+Math.cos(i*Math.PI/3)*.45,2.15,z+Math.sin(i*Math.PI/3)*.45);leaf.rotation.z=Math.cos(i*Math.PI/3)*.8;leaf.rotation.x=Math.sin(i*Math.PI/3)*.8;scene.add(leaf);}
+const box=(parent,w,h,d,material,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
+const cylinder=(parent,rt,rb,h,material,x,y,z,segments=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;};
+
+// Ground, terminal apron and marked bus bays
+const ground= new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x293c32,0,.96));
+ground.rotation.x=-Math.PI/2; ground.position.y=-.12; ground.receiveShadow=true; scene.add(ground);
+const asphalt=mat(0x252d2c,0,.92), concrete=mat(0x9a9b8d,0,.92), cream=mat(0xd9cba9,0,.72);
+box(scene,54,.12,20,asphalt,0,-.015,-9);
+box(scene,33,.16,10,concrete,0,.015,4);
+for(let x=-23;x<=23;x+=5){
+ box(scene,.12,.025,8,mat(0xe5d6a9),x,.09,-7);
+ box(scene,2.1,.025,.12,mat(0xe5d6a9),x,.09,-11);
 }
-// A distant green hill silhouette
-for(let i=0;i<7;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),mat(i%2?0x315642:0x3b654a));hill.scale.set(5,2.5,2);hill.position.set(-22+i*7,1.4,-24);scene.add(hill);}
-// Detailed stylised intercity coach
-const bodyMat=mat(0xb18a4c,.55,.28), darkMat=mat(0x111b19,.2,.35), glassMat=new THREE.MeshPhysicalMaterial({color:0x243f42,metalness:.25,roughness:.12,clearcoat:1,transparent:true,opacity:.9}), tireMat=mat(0x080b0a,0,.9), chrome=mat(0xc4c9bb,.8,.2), lampMat=new THREE.MeshStandardMaterial({color:0xffe5a6,emissive:0xffc75d,emissiveIntensity:1.5});
-const bus=new THREE.Group(); scene.add(bus);
-box(bus,6.4,1.45,1.75,bodyMat,0,1.42,0); box(bus,5.95,.42,1.78,darkMat,-.08,.52,0); box(bus,5.7,.9,1.70,glassMat,-.05,2.48,0); box(bus,1.05,.92,1.72,bodyMat,2.78,2.45,0); box(bus,.08,.83,1.73,chrome,2.2,2.45,0);
-box(bus,5.8,.12,1.82,mat(0xd6b66f,.5,.25),-.05,1.02,0); box(bus,5.6,.09,1.84,darkMat,-.05,.83,0); box(bus,.13,.52,1.78,chrome,3.22,1.55,0); box(bus,.08,.38,1.78,chrome,-3.15,1.55,0);
-box(bus,.08,.72,1.25,glassMat,3.31,2.5,0); box(bus,.1,.18,1.3,darkMat,3.34,2.98,0); box(bus,.13,.08,.48,lampMat,3.34,1.12,.57); box(bus,.13,.08,.48,lampMat,3.34,1.12,-.57);
-for(let x=-2.45;x<1.9;x+=.83){box(bus,.035,.78,.035,chrome,x,2.47,.88);box(bus,.035,.78,.035,chrome,x,2.47,-.88);}
-for(const x of [-2.25,1.85,2.65]) for(const z of [-.91,.91]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.22,24),tireMat);w.rotation.x=Math.PI/2;w.position.set(x,.52,z);w.castShadow=true;bus.add(w);const h=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.235,20),chrome);h.rotation.x=Math.PI/2;h.position.set(x,.52,z);bus.add(h);}
-box(bus,4.7,.18,.75,darkMat,-.1,.36,0); bus.position.set(2,.02,3.4); bus.rotation.y=-.35;
-const controls=new OrbitControls(camera,canvas); controls.target.set(0,1.1,0); controls.enableDamping=true; controls.dampingFactor=.06; controls.minDistance=6; controls.maxDistance=34; controls.maxPolarAngle=Math.PI*.48; controls.update();
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-new ResizeObserver(resize).observe(canvas); resize();
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);} animate();
+// Terminal building with glass frontage and covered passenger platform
+const terminal=new THREE.Group(); scene.add(terminal);
+box(terminal,19,3.3,5.2,mat(0xd8c9a7),-6,1.65,-15);
+box(terminal,20,.22,6.4,mat(0x18332d,.25,.38),-6,3.35,-13.8);
+box(terminal,21,.16,7.2,mat(0x101d1a,.35,.42),-6,3.55,-13.8);
+for(let x=-15;x<=3;x+=3){
+ box(terminal,.14,2.7,.13,mat(0xb7a987),x,1.35,-10.55);
+ box(terminal,2.55,2.05,.045,mat(0x28474a,.35,.18),x+1.45,1.55,-10.48);
+}
+box(terminal,4,.72,.12,mat(0x0d211d),-6,2.65,-10.42);
+box(terminal,3.7,.07,.05,mat(0xd6ad62,.5,.3),-6,2.25,-10.32);
+// Canopy roof, supports, ticket counters
+box(terminal,15,.18,5.2,-1===0?cream:mat(0x243b34,.3,.4),-3,3.1,-5.2);
+for(let x=-10;x<=4;x+=3.5) box(terminal,.16,3,.16,mat(0xc3b18a),x,1.5,-3.1);
+for(let x=-10;x<=1;x+=3.7){box(terminal,2.8,1.05,.55,mat(0x34443d),x,1.0,-9.4);box(terminal,2.65,.08,.6,mat(0xd6ad62),x,1.56,-9.4);}
+
+// Lighting poles and tropical landscaping
+const poleMat=mat(0x303c37,.65,.3), leafMat=mat(0x286344), trunkMat=mat(0x79563a);
+for(const x of [-22,22]){
+ for(const z of [-15,0,12]){
+  cylinder(scene,.09,.13,5,poleMat,x,2.5,z,10);
+  box(scene,.95,.09,.14,poleMat,x+.35,4.95,z);
+  const glow=new THREE.Mesh(new THREE.BoxGeometry(.72,.06,.18),new THREE.MeshBasicMaterial({color:0xffe2a6}));
+  glow.position.set(x+.35,4.88,z);scene.add(glow);
+ }
+}
+for(const [x,z] of [[-25,-1],[25,-1],[-24,-22],[25,-22],[-19,12],[19,12]]){
+ cylinder(scene,.18,.28,2.5,trunkMat,x,1.15,z,9);
+ for(let i=0;i<7;i++){
+  const leaf=new THREE.Mesh(new THREE.ConeGeometry(.42,2.5,7),leafMat);
+  leaf.position.set(x+Math.cos(i*Math.PI/3.5)*.55,2.5,z+Math.sin(i*Math.PI/3.5)*.55);
+  leaf.rotation.z=Math.cos(i*Math.PI/3.5)*.75;leaf.rotation.x=Math.sin(i*Math.PI/3.5)*.75;scene.add(leaf);
+ }
+}
+for(let i=0;i<9;i++){
+ const hill=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),mat(i%2?0x315642:0x3b654a));
+ hill.scale.set(5,2.8,2.8);hill.position.set(-34+i*8,1.3,-34);scene.add(hill);
+}
+
+// Coach construction: separate body, glazing, trim, mirrors, lights, wheels and roof equipment.
+function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}={}){
+ const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.setScalar(scale);
+ const body=mat(paint,.42,.28), lower=mat(0x202725,.25,.38), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.3,roughness:.13,clearcoat:1,clearcoatRoughness:.08}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.48,.28);
+ const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
+ // Main lower shell and raised passenger cabin
+ box(g,7.5,1.18,2.35,body,0,1.15,0);
+ box(g,7.18,.26,2.32,lower,0,.49,0);
+ box(g,6.9,1.48,2.18,body,-.05,2.38,0);
+ box(g,6.82,.10,2.38,trim,-.05,1.65,0);
+ box(g,6.95,.08,2.39,lower,-.05,.78,0);
+ // Front/rear caps and large panoramic windscreen
+ box(g,.16,1.28,2.2,body,3.72,1.55,0);
+ box(g,.10,1.08,2.08,glass,3.82,2.48,0);
+ box(g,.12,.13,2.24,lower,3.82,3.08,0);
+ box(g,.10,.95,2.1,glass,-3.72,2.45,0);
+ // Side passenger windows, pillars, luggage doors and side mirrors
+ for(const side of [-1,1]){
+  const z=side*1.105;
+  for(let x=-3.05;x<=2.45;x+=.91){
+   box(g,.78,.91,.035,glass,x,2.55,z);
+   box(g,.045,1.02,.055,chrome,x+.42,2.55,z+side*.025);
+  }
+  box(g,1.05,.9,.045,glass,3.08,2.48,z);
+  box(g,.07,1.1,.06,trim,3.56,2.42,z);
+  box(g,.78,.34,.045,body,2.95,1.45,z);
+  box(g,.62,.035,.055,chrome,2.95,1.23,z+side*.03);
+  // mirror arms and mirror heads
+  box(g,.12,.09,.55,chrome,3.45,2.85,side*1.28);
+  box(g,.18,.38,.12,lower,3.48,2.95,side*1.55);
+  // side marker lamps
+  for(const x of [-2.8,0,2.7]) box(g,.11,.12,.045,lamp,x,.98,side*1.2);
+ }
+ // Front fascia, grille, headlamps and bumper
+ box(g,.55,.34,.035,lower,3.84,1.18,0);
+ for(let z=-.28;z<=.29;z+=.12) box(g,.48,.025,.045,chrome,3.87,1.17,z);
+ for(const z of [-.78,.78]){
+  box(g,.12,.22,.38,lamp,3.86,1.55,z);
+  box(g,.10,.12,.35,mat(0x8a2420),3.86,1.27,z);
+ }
+ box(g,.18,.16,2.45,chrome,3.82,.72,0);
+ // Wheel arches, tires, hubs and mudguards
+ for(const x of [-2.45,1.75,2.75]){
+  for(const side of [-1,1]){
+   const z=side*1.19;
+   const tire=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.24,32),rubber);
+   tire.rotation.x=Math.PI/2;tire.position.set(x,.55,z);tire.castShadow=true;g.add(tire);
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.255,24),chrome);
+   hub.rotation.x=Math.PI/2;hub.position.set(x,.55,z);g.add(hub);
+   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.27,16),trim);
+   cap.rotation.x=Math.PI/2;cap.position.set(x,.55,z);g.add(cap);
+   const arch=new THREE.Mesh(new THREE.TorusGeometry(.52,.055,8,24,Math.PI),lower);
+   arch.rotation.z=Math.PI;arch.position.set(x,.55,side*1.205);g.add(arch);
+  }
+ }
+ // Roof fairings, air-conditioning pods and antenna
+ box(g,6.3,.12,1.95,lower,-.15,3.16,0);
+ for(const x of [-1.5,0,1.35]){
+  const ac=box(g,1.0,.24,.72,mat(0xc6c8bd,.4,.45),x,3.34,0);
+  ac.geometry=new THREE.BoxGeometry(.9,.22,.68);
+  for(let i=-2;i<=2;i++) box(g,.025,.015,.55,lower,x+i*.13,3.46,0);
+ }
+ cylinder(g,.025,.025,.5,chrome,-2.9,3.42,.35,8);
+ // Distinctive gold company livery stripe and lower side skirt
+ for(const side of [-1,1]){
+  box(g,5.9,.18,.035,trim,-.05,1.42,side*1.19);
+  box(g,5.6,.045,.04,chrome,-.1,1.27,side*1.2);
+  box(g,6.1,.16,.04,lower,-.05,.83,side*1.19);
+ }
+ g.userData.wheels=[];
+ g.traverse(o=>{if(o.geometry&&o.geometry.type==='CylinderGeometry'&&o.geometry.parameters?.radiusTop===.49)g.userData.wheels.push(o);});
+ return g;
+}
+const bus=createCoach({paint:0xb68d4c,accent:0xe5bd70,position:[1,.02,3.2],scale:1});
+bus.rotation.y=-.22;
+// A second coach parked in the far bay adds scale and life to the terminal.
+const distantBus=createCoach({paint:0x263e39,accent:0xc7d7cb,position:[-12,.02,-7],scale:.67});
+distantBus.rotation.y=Math.PI*.98;
+
+// Camera controls: mouse drag on desktop, one-finger orbit and pinch zoom on phones.
+const controls=new OrbitControls(camera,canvas);
+controls.target.set(0,1.45,0);controls.enableDamping=true;controls.dampingFactor=.065;
+controls.minDistance=7;controls.maxDistance=48;controls.maxPolarAngle=Math.PI*.49;controls.update();
+function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
+resize();
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();controls.update();bus.userData.wheels.forEach(w=>{w.rotation.z=t*.18;});renderer.render(scene,camera);}
+animate();
 
 // --- Local prototype simulation (server-authoritative multiplayer comes later) ---
 const seed={balance:2500000000,fleet:3,drivers:4,facilityLevel:1,passengers:184,day:1,hour:8,minute:0,auto:true,earned:0,spent:0,routes:[{from:'Surabaya',to:'Malang',fare:85000,minutes:150,bus:1,load:34,service:'Reguler'},{from:'Surabaya',to:'Solo',fare:165000,minutes:345,bus:2,load:28,service:'Executive'}]};
