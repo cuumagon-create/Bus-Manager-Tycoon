@@ -130,6 +130,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  box(g,.16,1.28,2.2,body,3.72,1.55,0);
  const windshield=box(g,.10,profile.doubleDeck?.88:1.08,2.08,glass,3.77,2.48,0);
  windshield.rotation.z=profile.frontTilt;
+ if(profile.doubleDeck){const upperWindshield=box(g,.10,.68,2.08,glass,3.77,3.61,0);upperWindshield.rotation.z=profile.frontTilt;}
  box(g,.12,.13,2.24,lower,3.82,3.08,0);
  // Illuminated route display, shaped badge and layered front fascia details.
  const destinationCanvas=document.createElement('canvas');
