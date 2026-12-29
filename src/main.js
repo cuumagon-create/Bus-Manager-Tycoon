@@ -193,7 +193,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
 const bus=createCoach({paint:0xb68d4c,accent:0xe5bd70,position:[1,.02,3.2],scale:1});
 bus.rotation.y=-.22;
 // Hybrid driving: direct control of the lead coach.
-const driveState={active:false,forward:false,brake:false,left:false,right:false,speed:0};
+const driveState={active:false,forward:false,brake:false,handbrake:false,steer:0,speed:0};
 const driveHud=document.querySelector('#driveHud');
 const driveToggle=document.querySelector('#driveModeToggle');
 const driveSpeed=document.querySelector('#driveSpeed');
@@ -204,10 +204,26 @@ function setDriveMode(active){
  driveToggle.textContent=active?'MODE MENGEMUDI':'MODE MANAJEMEN';
  driveToggle.setAttribute('aria-pressed',String(active));
  if(active){controls.target.copy(bus.position).add(new THREE.Vector3(0,1.4,0));camera.position.copy(bus.position).add(new THREE.Vector3(9,6,11));controls.update();}
- else{driveState.forward=false;driveState.brake=false;driveState.left=false;driveState.right=false;driveState.speed=0;driveSpeed.textContent='0';}
+ else{driveState.forward=false;driveState.brake=false;driveState.handbrake=false;driveState.steer=0;driveState.speed=0;joystickKnob.style.transform='translate(0px, 0px)';driveSpeed.textContent='0';}
 }
 driveToggle.addEventListener('click',()=>setDriveMode(!driveState.active));
 document.querySelector('#driveExit').addEventListener('click',()=>setDriveMode(false));
+// Mobile steering joystick: drag left/right to steer, release to recenter.
+const joystick=document.querySelector('#driveJoystick');
+const joystickKnob=document.querySelector('#driveJoystickKnob');
+let joystickPointer=null;
+function moveJoystick(e){
+ const rect=joystick.getBoundingClientRect(), center=rect.left+rect.width/2;
+ const radius=rect.width*.34;
+ const dx=THREE.MathUtils.clamp(e.clientX-center,-radius,radius);
+ driveState.steer=dx/radius;
+ joystickKnob.style.transform=`translate(${dx}px, 0px)`;
+}
+joystick.addEventListener('pointerdown',e=>{e.preventDefault();joystickPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveJoystick(e);});
+joystick.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer)moveJoystick(e);});
+function releaseJoystick(e){if(e.pointerId!==joystickPointer)return;joystickPointer=null;driveState.steer=0;joystickKnob.style.transform='translate(0px, 0px)';}
+joystick.addEventListener('pointerup',releaseJoystick);
+joystick.addEventListener('pointercancel',releaseJoystick);
 document.querySelectorAll('[data-drive]').forEach(button=>{
  const key=button.dataset.drive;
  const start=e=>{e.preventDefault();driveState[key]=true;};
@@ -217,8 +233,8 @@ document.querySelectorAll('[data-drive]').forEach(button=>{
  button.addEventListener('pointercancel',stop);
  button.addEventListener('pointerleave',stop);
 });
-window.addEventListener('keydown',e=>{if(!driveState.active)return;const map={ArrowUp:'forward',w:'forward',ArrowDown:'brake',s:'brake',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};const key=map[e.key];if(key){driveState[key]=true;e.preventDefault();}});
-window.addEventListener('keyup',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'brake',s:'brake',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};const key=map[e.key];if(key)driveState[key]=false;});
+window.addEventListener('keydown',e=>{if(!driveState.active)return;const map={ArrowUp:'forward',w:'forward',ArrowDown:'brake',s:'brake'};const key=map[e.key];if(key){driveState[key]=true;e.preventDefault();}});
+window.addEventListener('keyup',e=>{const map={ArrowUp:'forward',w:'forward',ArrowDown:'brake',s:'brake'};const key=map[e.key];if(key)driveState[key]=false;});
 // A second coach parked in the far bay adds scale and life to the terminal.
 const distantBus=createCoach({paint:0x263e39,accent:0xc7d7cb,position:[-12,.02,-7],scale:.67});
 distantBus.rotation.y=Math.PI*.98;
@@ -235,10 +251,11 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  if(driveState.active){
-  const targetSpeed=driveState.forward?10:(driveState.brake?-4:0);
-  driveState.speed+=(targetSpeed-driveState.speed)*Math.min(1,dt*2.2);
+  const targetSpeed=driveState.handbrake?0:(driveState.forward?10:(driveState.brake?-3:0));
+  const response=driveState.handbrake?Math.min(1,dt*8):(driveState.brake?Math.min(1,dt*4):Math.min(1,dt*2.2));
+  driveState.speed+=(targetSpeed-driveState.speed)*response;
   if(Math.abs(driveState.speed)>.12){
-   const steer=(driveState.right?1:0)-(driveState.left?1:0);
+   const steer=driveState.steer;
    bus.rotation.y-=steer*dt*.72*Math.min(1,Math.abs(driveState.speed)/4);
    const forward=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y);
    bus.position.addScaledVector(forward,driveState.speed*dt);
