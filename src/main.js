@@ -1083,7 +1083,8 @@ function animate(){
   // Chase camera follows both bus position and heading, like a third-person coach camera.
   // Offset is defined in the bus' local frame so turns remain readable on a phone screen.
   const target=bus.position.clone().add(new THREE.Vector3(0,1.55,0));
-  const chaseOffset=new THREE.Vector3(8.5,4.35,9.5).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y);
+  // Rear three-quarter chase view: keeps the coach ahead of the camera and its full body readable on portrait phones.
+   const chaseOffset=new THREE.Vector3(-10.5,6.0,4.8).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y);
   const desiredCamera=bus.position.clone().add(chaseOffset);
   const followBlend=1-Math.exp(-5.5*dt);
   controls.target.lerp(target,followBlend);
