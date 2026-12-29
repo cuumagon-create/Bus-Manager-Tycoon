@@ -1075,18 +1075,28 @@ function animate(){
  if(driveState.active){
   // Brake input takes priority over throttle; acceleration and braking have distinct rates.
   const targetSpeed=(driveState.handbrake||driveState.brake)?0:(driveState.forward?(driveState.reverse?-7:22):0);
+  const previousSpeed=driveState.speed;
   const changingDirection=targetSpeed*driveState.speed<0;
   const rate=changingDirection?8:(Math.abs(targetSpeed)>Math.abs(driveState.speed)?2.8:(driveState.handbrake?16:(driveState.brake?8:1.35)));
   const speedStep=rate*dt;
   driveState.speed+=THREE.MathUtils.clamp(targetSpeed-driveState.speed,-speedStep,speedStep);
+  const longitudinalAccel=dt>0.0001?(driveState.speed-previousSpeed)/dt:0;
+  let yawRate=0;
   if(Math.abs(driveState.speed)>.12){
-   const steer=driveState.steer;
-   bus.rotation.y-=steer*dt*.58*Math.min(1,Math.abs(driveState.speed)/6);
+   const steerAngle=driveState.steer*.42;
+   // Bicycle-model yaw rate: wheel angle, wheelbase and road speed determine the turn.
+   yawRate=driveState.speed*Math.tan(steerAngle)/9.2;
+   bus.rotation.y-=yawRate*dt;
    const forward=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),bus.rotation.y);
    bus.position.addScaledVector(forward,driveState.speed*dt);
    bus.position.x=THREE.MathUtils.clamp(bus.position.x,-27,27);
    bus.position.z=THREE.MathUtils.clamp(bus.position.z,-2.5,19.5);
   }
+  // Subtle chassis pitch and body roll communicate acceleration, braking and cornering.
+  const pitchTarget=THREE.MathUtils.clamp(longitudinalAccel*.003,-.035,.045);
+  const rollTarget=THREE.MathUtils.clamp(-yawRate*.035,-.045,.045);
+  bus.rotation.z=THREE.MathUtils.damp(bus.rotation.z,pitchTarget,5.5,dt);
+  bus.rotation.x=THREE.MathUtils.damp(bus.rotation.x,rollTarget,4.5,dt);
   driveSpeed.textContent=String(Math.round(Math.abs(driveState.speed)*3.6));
   // Chase camera follows both bus position and heading, like a third-person coach camera.
   // Offset is defined in the bus' local frame so turns remain readable on a phone screen.
