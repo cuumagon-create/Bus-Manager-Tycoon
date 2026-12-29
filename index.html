@@ -40,11 +40,14 @@
           <canvas id="busScene"></canvas>
           <div class="drive-hud" id="driveHud" aria-hidden="true">
             <div class="drive-speed"><strong id="driveSpeed">0</strong><span>KM/JAM</span></div>
-            <div class="drive-pad">
-              <button type="button" data-drive="left" aria-label="Belok kiri">◀</button>
-              <button type="button" data-drive="forward" aria-label="Maju">▲</button>
-              <button type="button" data-drive="right" aria-label="Belok kanan">▶</button>
-              <button type="button" data-drive="brake" aria-label="Rem atau mundur">▼</button>
+            <div class="drive-joystick" id="driveJoystick" aria-label="Analog kemudi">
+              <div class="joystick-ring"><span class="joystick-mark left">◀</span><span class="joystick-mark right">▶</span><div class="joystick-knob" id="driveJoystickKnob"></div></div>
+              <small>STEERING</small>
+            </div>
+            <div class="drive-pedals">
+              <button type="button" class="pedal gas" data-drive="forward" aria-label="Gas">GAS</button>
+              <button type="button" class="pedal brake" data-drive="brake" aria-label="Rem">REM</button>
+              <button type="button" class="pedal handbrake" data-drive="handbrake" aria-label="Handbrake">HANDBRAKE</button>
             </div>
             <button type="button" class="drive-exit" id="driveExit">KEMBALI KE MANAJEMEN</button>
           </div>
