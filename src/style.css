@@ -68,3 +68,44 @@
 .drive-utilities button{border:1px solid #ffffff70;border-radius:8px;background:#071b16e8;color:#f3e4c7;padding:9px 10px;font:800 8px 'DM Sans';letter-spacing:.45px;white-space:nowrap;touch-action:manipulation}
 .drive-utilities button.selected,.drive-utilities button[aria-pressed="true"]{background:linear-gradient(145deg,#9b7135,#513817);border-color:#f3d18d;color:#fff4dc;box-shadow:0 0 12px #e2b45a55}
 @media(max-width:600px){.drive-utilities{top:51px;left:50%;gap:4px;max-width:calc(100% - 112px)}.drive-utilities button{padding:8px 6px;font-size:7px;letter-spacing:0}.drive-speed{top:105px}}
+
+
+/* Immersive portrait driving: hide management chrome and dedicate the screen to the road. */
+html,body{min-height:100%;overscroll-behavior:none}
+body.driving-mode{overflow:hidden;background:#050a08}
+body.driving-mode .app-shell{max-width:none;width:100%;height:100dvh;padding:0;margin:0}
+body.driving-mode .topbar,
+body.driving-mode main>.hero-copy,
+body.driving-mode main>.operation-strip,
+body.driving-mode main>.stats-grid,
+body.driving-mode main>.content-grid,
+body.driving-mode main>.bottom-grid,
+body.driving-mode main>footer{display:none!important}
+body.driving-mode main{height:100dvh;padding:0;margin:0}
+body.driving-mode .hero{display:block;height:100dvh;min-height:0;margin:0}
+body.driving-mode .hero-scene{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;border:0;margin:0;background:#101b19;overflow:hidden}
+body.driving-mode .hero-scene:before{display:none}
+body.driving-mode .hero-scene canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+body.driving-mode .scene-label{top:calc(env(safe-area-inset-top) + 12px);left:14px;padding:7px 10px;background:#06130fd9;border:1px solid #d6ad6240;border-radius:8px}
+body.driving-mode .scene-label small{display:none}
+body.driving-mode .scene-footer{display:none}
+body.driving-mode .drive-mode-toggle{top:calc(env(safe-area-inset-top) + 12px);right:12px;border-radius:8px}
+body.driving-mode .drive-exit{top:calc(env(safe-area-inset-top) + 12px);left:12px;border-radius:8px}
+body.driving-mode .drive-speed{top:calc(env(safe-area-inset-top) + 58px);right:14px;border-radius:10px;min-width:78px}
+body.driving-mode .drive-joystick{left:max(16px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 18px);width:clamp(112px,34vw,150px)}
+body.driving-mode .joystick-ring{width:clamp(104px,31vw,132px);height:clamp(104px,31vw,132px)}
+body.driving-mode .joystick-knob{width:46px;height:46px}
+body.driving-mode .drive-pedals{right:max(14px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 20px);gap:8px}
+body.driving-mode .pedal.gas{width:clamp(54px,16vw,68px);height:clamp(104px,25vh,142px)}
+body.driving-mode .pedal.brake{width:clamp(54px,16vw,68px);height:clamp(84px,21vh,116px)}
+body.driving-mode .pedal.handbrake{width:clamp(48px,14vw,58px);height:66px}
+@media(orientation:landscape){
+ body.driving-mode .drive-joystick{left:calc(env(safe-area-inset-left) + 18px);bottom:calc(env(safe-area-inset-bottom) + 12px)}
+ body.driving-mode .drive-pedals{right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 12px)}
+ body.driving-mode .drive-speed{top:calc(env(safe-area-inset-top) + 14px)}
+}
+@media(max-width:380px){
+ body.driving-mode .drive-pedals{gap:5px;right:8px}
+ body.driving-mode .pedal.gas,body.driving-mode .pedal.brake{width:49px}
+ body.driving-mode .pedal.handbrake{width:43px;font-size:6px}
+}
