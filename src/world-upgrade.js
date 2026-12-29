@@ -158,16 +158,42 @@ export function createTerminalWorld(THREERef, scene, helpers) {
     addBox(scene,.16,.12,.24,mat(0x65716a),x,.13,20.05);
   }
 
-  // Road paint: double centre line, shoulder edge lines and directional arrows.
-  for (const x of [-.16,.16]) {
-    for (let z=12.2;z<19;z+=2.6) addBox(scene,.075,.018,1.35,shared.gold,x,.071,z);
+  // Correctly aligned lane paint for traffic travelling along the X axis.
+  // Double amber centre divider separates the two opposing traffic lanes.
+  for (const z of [15.38,15.68]) {
+    for (let x=-27.2;x<=27.2;x+=3.25) {
+      addBox(scene,2.05,.022,.075,shared.gold,x,.078,z);
+    }
   }
-  for (const x of [-27.8,27.8]) addBox(scene,.09,.025,7.2,shared.white,x,.072,15.5);
-  for (const x of [-8,0,8]) {
-    const arrow=new THREE.Group();arrow.position.set(x,.075,15.5);scene.add(arrow);
-    addBox(arrow,.11,.018,1.25,shared.white,0,0,0);
-    const tip=new THREE.Mesh(new THREE.ConeGeometry(.34,.7,3),shared.white);
-    tip.rotation.x=-Math.PI/2;tip.position.set(0,.01,.78);arrow.add(tip);
+  // Continuous white shoulder lines run parallel to the carriageway.
+  for (const z of [11.88,19.02]) {
+    addBox(scene,56.5,.025,.095,shared.white,0,.078,z);
+  }
+  // Short reflective lane-edge studs add depth without excessive geometry.
+  const roadStud=mat(0xe1d7b6,.28,.34);
+  for(let x=-26;x<=26;x+=2.6){
+    for(const z of [12.12,18.78]){
+      const stud=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.12),roadStud);
+      stud.position.set(x,.085,z);scene.add(stud);
+    }
+  }
+  // Direction arrows point with the actual traffic flow in each lane.
+  function addLaneArrow(x,z,direction){
+    const arrow=new THREE.Group();arrow.position.set(x,.082,z);
+    if(direction<0)arrow.rotation.y=Math.PI;
+    scene.add(arrow);
+    addBox(arrow,1.12,.022,.105,shared.white,0,0,0);
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(.29,.62,3),shared.white);
+    tip.rotation.z=-Math.PI/2;tip.position.set(.78,.012,0);arrow.add(tip);
+  }
+  for(const x of [-18,0,18]){
+    addLaneArrow(x,13.7,1);
+    addLaneArrow(x,17.15,-1);
+  }
+  // Stop bars before the terminal crossing and gate access junction.
+  for(const x of [-6.1,6.1]){
+    addBox(scene,.18,.025,3.05,shared.white,x,.078,13.7);
+    addBox(scene,.18,.025,3.05,shared.white,x,.078,17.15);
   }
   // Drain covers and storm-water channels along the forecourt edge.
   for(let x=-25;x<=25;x+=5){
