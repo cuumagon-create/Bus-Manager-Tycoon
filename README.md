@@ -54,3 +54,10 @@ This is a single-browser prototype. Save data is local to the browser/device. Au
 - Each profile varies roof height, shoulder contour, window proportions, windscreen rake, and upper-deck glazing where applicable.
 - Expanded the terminal showcase with multiple coach silhouettes and updated fleet labels.
 - Models remain original procedural Three.js geometry; this is not a reproduction of proprietary Bus Company Manager assets.
+
+
+## 0.10.0 — Living Indonesian terminal grounds
+- Added a marked access road, lane dividers, pedestrian crossing and curb edges.
+- Added a PO entrance gate with security post and barrier arm.
+- Added diesel dispensers, a workshop facade and a bus-wash gantry.
+- Kept the changes on the feature branch; production `main` is unchanged.
