@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createTerminalWorld } from './world-upgrade.js';
 
 // --- Bus Manager Tycoon: upgraded Indonesian terminal scene ---
 const canvas = document.querySelector('#busScene');
@@ -446,6 +447,10 @@ avanteBus.rotation.y=Math.PI*.94;
 const doubleDeckerBus=createCoach({paint:0x233e55,accent:0x8bc4d6,position:[-18,.02,7],scale:.48,model:'DOUBLE DECKER'});
 doubleDeckerBus.rotation.y=.08;
 
+// Expanded living terminal environment: architecture, interior, city blocks,
+// road traffic and animated pedestrians. Kept modular for future GLB assets.
+const terminalWorld=createTerminalWorld(THREE,scene,{box,cylinder,mat});
+
 // Camera controls: mouse drag on desktop, one-finger orbit and pinch zoom on phones.
 const controls=new OrbitControls(camera,canvas);
 controls.target.set(0,1.45,0);controls.enableDamping=true;controls.dampingFactor=.065;
@@ -476,6 +481,7 @@ const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ terminalWorld.update(dt,t);
  if(driveState.active){
   // Brake input takes priority over throttle; acceleration and braking have distinct rates.
   const targetSpeed=(driveState.handbrake||driveState.brake)?0:(driveState.forward?(driveState.reverse?-7:22):0);
