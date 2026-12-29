@@ -195,6 +195,20 @@ export function createTerminalWorld(THREERef, scene, helpers) {
     addBox(scene,.18,.025,3.05,shared.white,x,.078,13.7);
     addBox(scene,.18,.025,3.05,shared.white,x,.078,17.15);
   }
+  // High-contrast zebra crossings positioned just ahead of both stop lines.
+  // Individual bars follow the road width so the crossing remains readable
+  // from the elevated free camera and on narrow mobile screens.
+  const zebraPaint = new THREE.MeshStandardMaterial({color:0xe7e5d9,roughness:.82});
+  const crossingEdge = mat(0x555d58,0,.94);
+  for(const x of [-8.65,8.65]){
+    for(let z=12.45;z<=18.15;z+=.82){
+      const bar=new THREE.Mesh(new THREE.BoxGeometry(.46,.026,.57),zebraPaint);
+      bar.position.set(x,.091,z);bar.receiveShadow=true;scene.add(bar);
+    }
+    // Short dark anti-skid bands frame each crossing.
+    addBox(scene,.075,.018,5.95,crossingEdge,x-.31,.083,15.3);
+    addBox(scene,.075,.018,5.95,crossingEdge,x+.31,.083,15.3);
+  }
   // Drain covers and storm-water channels along the forecourt edge.
   for(let x=-25;x<=25;x+=5){
     addBox(scene,.95,.025,.42,mat(0x414945,.3,.72),x,.075,20.45);
