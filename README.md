@@ -1,4 +1,4 @@
-# Bus Manager Tycoon — Web 0.4.0
+# Bus Manager Tycoon — Web 0.6.0
 
 Browser-first Indonesian bus company management prototype.
 
@@ -29,3 +29,16 @@ This is a single-browser prototype. Save data is local to the browser/device. Au
 - Expanded the Indonesian terminal scene with marked bus bays, a covered passenger platform, ticket counters, lighting and tropical landscaping.
 - Reworked the coach model with passenger glazing, mirrors, front fascia, lamps, wheel hubs, roof air-conditioning and company livery details.
 - Added a second parked coach to the terminal scene.
+
+
+## Build 0.6.0 — Hybrid gameplay
+- Added a direct driving mode alongside company management.
+- Touch controls for steering, acceleration and reverse/braking.
+- Keyboard controls (WASD / arrow keys) for desktop.
+- Speed HUD and camera tracking while driving.
+- This is an early local driving prototype; online multiplayer is not included.
+
+## Cloudflare Workers deployment
+- Vite builds the site into `dist/`.
+- `wrangler.jsonc` configures Workers Static Assets to deploy `./dist`.
+- Workers Builds settings: build command `npm run build`; deploy command `npx wrangler deploy`; root directory `/`.
