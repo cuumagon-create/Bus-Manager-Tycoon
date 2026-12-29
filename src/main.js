@@ -9,7 +9,7 @@ scene.fog = new THREE.Fog('#10251f', 34, 100);
 const camera = new THREE.PerspectiveCamera(39, 1, .1, 180);
 camera.position.set(10, 6.2, 12.5);
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -18,7 +18,7 @@ renderer.toneMappingExposure = 1.08;
 scene.add(new THREE.HemisphereLight(0xd9eee7, 0x263329, 1.8));
 const sun = new THREE.DirectionalLight(0xffe5bd, 3.0);
 sun.position.set(12, 20, 10); sun.castShadow = true;
-sun.shadow.mapSize.set(1536,1536); sun.shadow.camera.left=-28; sun.shadow.camera.right=28; sun.shadow.camera.top=28; sun.shadow.camera.bottom=-28;
+sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-28; sun.shadow.camera.right=28; sun.shadow.camera.top=28; sun.shadow.camera.bottom=-28;
 scene.add(sun);
 const fill = new THREE.DirectionalLight(0x86b7d0, .85); fill.position.set(-12,8,-12); scene.add(fill);
 const mat=(color,metalness=0,roughness=.55)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
@@ -88,23 +88,36 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
  const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.setScalar(scale);
  const body=mat(paint,.42,.28), lower=mat(0x202725,.25,.38), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.3,roughness:.13,clearcoat:1,clearcoatRoughness:.08}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.48,.28);
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
- // One continuous coach shell with a shaped roofline and tapered front/rear profile.
- const profile=new THREE.Shape();
- profile.moveTo(-3.72,.62);
- profile.lineTo(3.55,.62);
- profile.quadraticCurveTo(3.86,.62,3.86,.92);
- profile.lineTo(3.86,1.72);
- profile.quadraticCurveTo(3.86,1.9,3.78,2.08);
- profile.lineTo(3.42,3.0);
- profile.quadraticCurveTo(3.34,3.15,3.12,3.15);
- profile.lineTo(-3.1,3.15);
- profile.quadraticCurveTo(-3.4,3.15,-3.48,2.94);
- profile.lineTo(-3.86,1.72);
- profile.lineTo(-3.86,.92);
- profile.quadraticCurveTo(-3.86,.62,-3.72,.62);
- profile.closePath();
- const shellGeometry=new THREE.ExtrudeGeometry(profile,{depth:2.18,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.055,bevelThickness:.045,curveSegments:12});
- shellGeometry.translate(0,0,-1.09);
+ // Smooth multi-section coach shell: rounded roof shoulders and tapered front/rear.
+ // The ring-based surface removes the flat extruded slab look while staying mobile-friendly.
+ const shellStations=[
+  [-3.88,.82,2.30,2.78],[-3.78,1.00,2.86,3.08],[-3.52,1.105,2.96,3.15],
+  [3.18,1.105,2.96,3.15],[3.52,1.08,2.90,3.10],[3.78,.98,2.62,2.98],[3.88,.84,2.05,2.62]
+ ];
+ const ring=[
+  [.62,-.82],[.62,.82],[.70,1],[.88,1],[.0,0],[.0,0],
+  [.0,0],[.0,0],[.0,0],[.0,0],[.0,0],[.70,-1]
+ ];
+ const shellPositions=[],shellIndices=[];
+ for(const [x,width,shoulder,roof] of shellStations){
+  const points=[
+   [.62,-width*.82],[.62,width*.82],[.70,width],[shoulder-.16,width],
+   [shoulder,width*.94],[roof-.12,width*.78],[roof,width*.58],
+   [roof,-width*.58],[roof-.12,-width*.78],[shoulder,-width*.94],
+   [shoulder-.16,-width],[.70,-width]
+  ];
+  for(const [y,z] of points)shellPositions.push(x,y,z);
+ }
+ const ringSize=12;
+ for(let s=0;s<shellStations.length-1;s++){
+  for(let j=0;j<ringSize;j++){
+   const a=s*ringSize+j,b=s*ringSize+(j+1)%ringSize,c=(s+1)*ringSize+(j+1)%ringSize,d=(s+1)*ringSize+j;
+   shellIndices.push(a,b,d,b,c,d);
+  }
+ }
+ const shellGeometry=new THREE.BufferGeometry();
+ shellGeometry.setAttribute('position',new THREE.Float32BufferAttribute(shellPositions,3));
+ shellGeometry.setIndex(shellIndices);shellGeometry.computeVertexNormals();
  const shell=new THREE.Mesh(shellGeometry,body);
  shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
  box(g,7.18,.26,2.32,lower,0,.49,0);
