@@ -425,9 +425,23 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
  }
  box(g,.55,.34,.035,lower,3.84,1.18,0);
  for(let z=-.28;z<=.29;z+=.12) box(g,.48,.025,.045,chrome,3.87,1.17,z);
- for(const z of [-.78,.78]){
-  box(g,.12,.22,.38,lamp,3.86,1.55,z);
-  box(g,.10,.12,.35,mat(0x8a2420),3.86,1.27,z);
+ // Layered front lamp clusters: dark recessed housing, clear lens,
+ // separate projector optics and amber turn-signal strip.
+ const headlampHousing=mat(0x111b1b,.38,.28);
+ const projectorLens=new THREE.MeshPhysicalMaterial({color:0xe7f0e9,metalness:.12,roughness:.08,transmission:.12,clearcoat:1});
+ const amberLens=new THREE.MeshPhysicalMaterial({color:0xff9a32,metalness:.18,roughness:.16,clearcoat:1});
+ for(const side of [-1,1]){
+  const z=side*.78;
+  box(g,.105,.30,.48,headlampHousing,3.865,1.57,z);
+  roundedPanel(g,.43,.245,.065,projectorLens,3.925,1.58,z,'front');
+  for(const offset of [-.115,.115]){
+   const optic=new THREE.Mesh(new THREE.CircleGeometry(.067,20),lamp);
+   optic.rotation.y=Math.PI/2;optic.position.set(3.932,1.58,z+offset);g.add(optic);
+   const reflector=new THREE.Mesh(new THREE.TorusGeometry(.074,.012,6,20),chrome);
+   reflector.rotation.y=Math.PI/2;reflector.position.set(3.938,1.58,z+offset);g.add(reflector);
+  }
+  roundedPanel(g,.39,.055,.02,amberLens,3.93,1.405,z,'front');
+  box(g,.10,.12,.36,mat(0x8a2420),3.86,1.27,z);
  }
  box(g,.18,.16,2.45,chrome,3.82,.72,0);
  // Rear engine grille, tail-light clusters and bumper trim.
