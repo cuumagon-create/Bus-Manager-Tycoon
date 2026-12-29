@@ -428,7 +428,36 @@ export function createTerminalWorld(THREERef, scene, helpers) {
       addBox(scene, 3.12, .12, .16, kerbMat, x, .13, z + (z < 15 ? .72 : -.72));
     }
   }
-  // Tactile approach strip links the zebra crossing to the sidewalk.
+  // Accessible curb ramps line up with both zebra crossings. The sloped
+  // concrete plates bridge the sidewalk edge to carriageway level.
+  const rampConcrete = new THREE.MeshStandardMaterial({ color: 0xaaa99d, roughness: .9, side: THREE.DoubleSide });
+  const tactileYellow = mat(0xd7bd79, 0, .86);
+  function addCurbRamp(x, zHigh, zLow, highAtStart) {
+    const yHigh = .205, yLow = .095, halfWidth = .92;
+    const positions = highAtStart
+      ? [-halfWidth,yHigh,zHigh, halfWidth,yHigh,zHigh, -halfWidth,yLow,zLow, halfWidth,yLow,zLow]
+      : [-halfWidth,yLow,zLow, halfWidth,yLow,zLow, -halfWidth,yHigh,zHigh, halfWidth,yHigh,zHigh];
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setIndex([0,2,1,1,2,3]);
+    geometry.computeVertexNormals();
+    const ramp = new THREE.Mesh(geometry, rampConcrete);
+    ramp.position.x = x; ramp.receiveShadow = true; scene.add(ramp);
+    // Raised tactile warning studs at the sidewalk end of each ramp.
+    const zTile = highAtStart ? zHigh + .12 : zHigh - .12;
+    for (let col = -3; col <= 3; col++) {
+      for (let row = 0; row < 2; row++) {
+        const stud = new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.025,10), tactileYellow);
+        stud.position.set(x + col * .22, yHigh + .016, zTile + (row - .5) * .13);
+        scene.add(stud);
+      }
+    }
+  }
+  for (const x of [-8.65, 8.65]) {
+    addCurbRamp(x, 11.42, 12.28, true);
+    addCurbRamp(x, 19.48, 18.62, false);
+  }
+  // Existing tactile guidance strip remains at the central terminal approach.
   const tactileDots = mat(0xd4c49b, 0, .86);
   for (let x = -5.4; x <= 5.4; x += .36) {
     const tile = new THREE.Mesh(new THREE.BoxGeometry(.23, .025, .32), tactileDots);
