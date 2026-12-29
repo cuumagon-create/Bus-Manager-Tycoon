@@ -447,13 +447,20 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   for(let x=-3.05;x<=2.45;x+=profile.windowStep){
    curvedSidePanel(g,profile.windowW+.075,profile.windowH+.075,.09,windowGasket,x,profile.windowY,z,side);
    curvedSidePanel(g,profile.windowW,profile.windowH,.075,glass,x,profile.windowY,z+side*.006,side);
+   // Four-sided stainless window surround and a narrow lower rain channel.
    box(g,.045,profile.windowH+.11,.055,chrome,x+profile.windowW/2-.02,profile.windowY,z+side*.035);
+   box(g,.045,profile.windowH+.11,.055,chrome,x-profile.windowW/2+.02,profile.windowY,z+side*.035);
+   box(g,profile.windowW+.035,.035,.055,chrome,x,profile.windowY+profile.windowH/2+.018,z+side*.035);
+   box(g,profile.windowW+.035,.035,.055,trim,x,profile.windowY-profile.windowH/2-.018,z+side*.035);
   }
   if(profile.doubleDeck){
    for(let x=-3.05;x<=2.45;x+=.91){
     curvedSidePanel(g,.855,.695,.085,mat(0x101a1b,.22,.34),x,3.52,z,side);
     curvedSidePanel(g,.78,.62,.07,glass,x,3.52,z+side*.006,side);
     box(g,.045,.72,.055,chrome,x+.39,3.52,z+side*.035);
+    box(g,.045,.72,.055,chrome,x-.39,3.52,z+side*.035);
+    box(g,.815,.035,.055,chrome,x,3.52+.327,z+side*.035);
+    box(g,.815,.035,.055,trim,x,3.52-.327,z+side*.035);
    }
    box(g,6.55,.075,.045,trim,-.02,3.02,side*1.12);
   }
@@ -485,14 +492,6 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   const mirrorGlass=new THREE.MeshPhysicalMaterial({color:0x9eb8bb,metalness:.72,roughness:.16,clearcoat:1,clearcoatRoughness:.06});
   roundedPanel(g,.275,.385,.075,mirrorGlass,3.57,3.00,side*1.615,'side',side);
   box(g,.055,.07,.23,mat(0xffa13a,.15,.28),3.57,2.78,side*1.635);
-  // Recessed luggage-bay doors with perimeter seals, hinge pins and flush pulls.
-  for(const bayX of [-2.25,-.92,.42,1.72]){
-   curvedSidePanel(g,1.12,.36,.055,windowGasket,bayX,1.20,side*1.116,side);
-   curvedSidePanel(g,1.045,.29,.045,luggageDoorMat,bayX,1.20,side*1.125,side);
-   box(g,.018,.22,.025,chrome,bayX+.49,1.20,side*1.145);
-   box(g,.025,.035,.025,chrome,bayX+.34,1.20,side*1.15);
-   for(const hingeY of [1.07,1.33])box(g,.035,.055,.025,chrome,bayX-.49,hingeY,side*1.145);
-  }
   // side marker lamps
   for(const x of [-2.8,0,2.7]) box(g,.11,.12,.045,lamp,x,.98,side*1.2);
  }
