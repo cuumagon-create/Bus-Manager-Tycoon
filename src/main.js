@@ -861,6 +861,12 @@ for(const x of [3.9,-3.92])for(const side of [-1,1]){
  const lampMesh=new THREE.Mesh(new THREE.BoxGeometry(.1,.13,.22),indicatorMaterial.clone());
  lampMesh.position.set(x,1.62,side*.96);bus.add(lampMesh);indicatorLamps.push({mesh:lampMesh,side});
 }
+// Side repeater lamps sit on the coach beltline and share the turn-signal cadence.
+for(const x of [2.35,-2.85])for(const side of [-1,1]){
+ const repeater=new THREE.Mesh(new THREE.BoxGeometry(.075,.12,.035),indicatorMaterial.clone());
+ repeater.position.set(x,1.69,side*1.125);
+ bus.add(repeater);indicatorLamps.push({mesh:repeater,side});
+}
 const vehicleLights={headlights:false,indicator:'off'};
  // Rear lighting is driven by the same brake and gear state as the touch controls.
  const brakeLampMaterial=new THREE.MeshStandardMaterial({color:0x9d171c,emissive:0xff1717,emissiveIntensity:.16,roughness:.24});
