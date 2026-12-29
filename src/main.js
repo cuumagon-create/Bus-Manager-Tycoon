@@ -242,10 +242,14 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
 const bus=createCoach({paint:0xb68d4c,accent:0xe5bd70,position:[1,.02,3.2],scale:1});
 bus.rotation.y=-.22;
 // Hybrid driving: direct control of the lead coach.
-const driveState={active:false,forward:false,brake:false,handbrake:false,steer:0,speed:0};
+const driveState={active:false,forward:false,reverse:false,brake:false,handbrake:false,steer:0,speed:0};
 const driveHud=document.querySelector('#driveHud');
 const driveToggle=document.querySelector('#driveModeToggle');
 const driveSpeed=document.querySelector('#driveSpeed');
+const reverseToggle=document.querySelector('#driveReverse');
+function updateGearButton(){reverseToggle.textContent=driveState.reverse?'GIGI R · MUNDUR':'GIGI D · MAJU';reverseToggle.setAttribute('aria-pressed',String(driveState.reverse));reverseToggle.classList.toggle('selected',driveState.reverse);}
+reverseToggle.addEventListener('click',()=>{driveState.reverse=!driveState.reverse;driveState.forward=false;updateGearButton();});
+updateGearButton();
 function setDriveMode(active){
  driveState.active=active;
  driveHud.classList.toggle('active',active);
@@ -253,7 +257,7 @@ function setDriveMode(active){
  driveToggle.textContent=active?'MODE MENGEMUDI':'MODE MANAJEMEN';
  driveToggle.setAttribute('aria-pressed',String(active));
  if(active){controls.target.copy(bus.position).add(new THREE.Vector3(0,1.4,0));camera.position.copy(bus.position).add(new THREE.Vector3(7.5,4.2,8.5));controls.update();}
- else{driveState.forward=false;driveState.brake=false;driveState.handbrake=false;driveState.steer=0;driveState.speed=0;joystickKnob.style.transform='translate(0px, 0px)';driveSpeed.textContent='0';}
+ else{driveState.forward=false;driveState.reverse=false;driveState.brake=false;driveState.handbrake=false;driveState.steer=0;driveState.speed=0;updateGearButton();joystickKnob.style.transform='translate(0px, 0px)';driveSpeed.textContent='0';}
 }
 driveToggle.addEventListener('click',()=>setDriveMode(!driveState.active));
 document.querySelector('#driveExit').addEventListener('click',()=>setDriveMode(false));
@@ -325,8 +329,8 @@ function animate(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  if(driveState.active){
   // Brake input takes priority over throttle; acceleration and braking have distinct rates.
-  const targetSpeed=(driveState.handbrake||driveState.brake)?0:(driveState.forward?22:0);
-  const rate=targetSpeed>driveState.speed?2.8:(driveState.handbrake?16:(driveState.brake?8:1.35));
+  const targetSpeed=(driveState.handbrake||driveState.brake)?0:(driveState.forward?(driveState.reverse?-7:22):0);
+  const rate=Math.abs(targetSpeed)>Math.abs(driveState.speed)?2.8:(driveState.handbrake?16:(driveState.brake?8:1.35));
   const speedStep=rate*dt;
   driveState.speed+=THREE.MathUtils.clamp(targetSpeed-driveState.speed,-speedStep,speedStep);
   if(Math.abs(driveState.speed)>.12){
