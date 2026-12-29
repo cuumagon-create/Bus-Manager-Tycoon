@@ -84,15 +84,22 @@ for(let i=0;i<9;i++){
 }
 
 // Coach construction: separate body, glazing, trim, mirrors, lights, wheels and roof equipment.
-function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}={}){
- const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.setScalar(scale);
+const COACH_PROFILES={
+ 'JETBUS 5 SHD':{roof:3.15,shoulder:2.96,windowY:2.55,windowH:.91,windowW:.78,windowStep:.91,frontTilt:.105,doubleDeck:false},
+ 'LEGACY SR3':{roof:3.08,shoulder:2.88,windowY:2.52,windowH:.86,windowW:.82,windowStep:.94,frontTilt:.075,doubleDeck:false},
+ 'AVANTE H8':{roof:3.28,shoulder:3.08,windowY:2.62,windowH:.98,windowW:.86,windowStep:.96,frontTilt:.14,doubleDeck:false},
+ 'DOUBLE DECKER':{roof:4.18,shoulder:3.96,windowY:2.52,windowH:.82,windowW:.78,windowStep:.91,frontTilt:.12,doubleDeck:true}
+};
+function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,model='JETBUS 5 SHD'}={}){
+ const profile=COACH_PROFILES[model]||COACH_PROFILES['JETBUS 5 SHD'];
+ const g=new THREE.Group(); scene.add(g);g.position.set(...position);g.scale.setScalar(scale);g.userData.model=model;
  const body=mat(paint,.42,.28), lower=mat(0x202725,.25,.38), glass=new THREE.MeshPhysicalMaterial({color:0x172e35,metalness:.3,roughness:.13,clearcoat:1,clearcoatRoughness:.08}), rubber=mat(0x080b0b,0,.92), chrome=mat(0xbfc8c1,.82,.2), trim=mat(accent,.48,.28);
  const lamp=new THREE.MeshStandardMaterial({color:0xfff0c8,emissive:0xffd27a,emissiveIntensity:1.25});
  // Smooth multi-section coach shell: rounded roof shoulders and tapered front/rear.
  // The ring-based surface removes the flat extruded slab look while staying mobile-friendly.
  const shellStations=[
-  [-3.88,.82,2.30,2.78],[-3.78,1.00,2.86,3.08],[-3.52,1.105,2.96,3.15],
-  [3.18,1.105,2.96,3.15],[3.52,1.08,2.90,3.10],[3.78,.98,2.62,2.98],[3.88,.84,2.05,2.62]
+  [-3.88,.82,profile.shoulder-.66,profile.roof-.37],[-3.78,1.00,profile.shoulder-.10,profile.roof-.07],[-3.52,1.105,profile.shoulder,profile.roof],
+  [3.18,1.105,profile.shoulder,profile.roof],[3.52,1.08,profile.shoulder-.06,profile.roof-.05],[3.78,.98,profile.shoulder-.34,profile.roof-.17],[3.88,.84,profile.shoulder-.91,profile.roof-.53]
  ];
  const shellPositions=[],shellIndices=[];
  for(const [x,width,shoulder,roof] of shellStations){
@@ -121,8 +128,8 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
  box(g,6.95,.08,2.39,lower,-.05,.78,0);
  // Front/rear caps and large panoramic windscreen
  box(g,.16,1.28,2.2,body,3.72,1.55,0);
- const windshield=box(g,.10,1.08,2.08,glass,3.77,2.48,0);
- windshield.rotation.z=.105;
+ const windshield=box(g,.10,profile.doubleDeck?.88:1.08,2.08,glass,3.77,2.48,0);
+ windshield.rotation.z=profile.frontTilt;
  box(g,.12,.13,2.24,lower,3.82,3.08,0);
  // Illuminated route display, shaped badge and layered front fascia details.
  const destinationCanvas=document.createElement('canvas');
@@ -150,12 +157,20 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
   wiper.rotation.x=(z<0?-.08:.08);
  }
  box(g,.10,.95,2.1,glass,-3.72,2.45,0);
+ if(profile.doubleDeck){const rearUpper=box(g,.10,.68,1.92,glass,-3.73,3.53,0);rearUpper.rotation.z=-.04;}
  // Side passenger windows, pillars, luggage doors and side mirrors
  for(const side of [-1,1]){
   const z=side*1.105;
-  for(let x=-3.05;x<=2.45;x+=.91){
-   box(g,.78,.91,.035,glass,x,2.55,z);
-   box(g,.045,1.02,.055,chrome,x+.42,2.55,z+side*.025);
+  for(let x=-3.05;x<=2.45;x+=profile.windowStep){
+   box(g,profile.windowW,profile.windowH,.035,glass,x,profile.windowY,z);
+   box(g,.045,profile.windowH+.11,.055,chrome,x+profile.windowW/2-.02,profile.windowY,z+side*.025);
+  }
+  if(profile.doubleDeck){
+   for(let x=-3.05;x<=2.45;x+=.91){
+    box(g,.78,.62,.04,glass,x,3.52,z);
+    box(g,.045,.72,.055,chrome,x+.39,3.52,z+side*.025);
+   }
+   box(g,6.55,.075,.045,trim,-.02,3.02,side*1.12);
   }
   box(g,1.05,.9,.045,glass,3.08,2.48,z);
   box(g,.07,1.1,.06,trim,3.56,2.42,z);
@@ -205,13 +220,14 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
   }
  }
  // Roof fairings, air-conditioning pods and antenna
- box(g,6.3,.12,1.95,lower,-.15,3.16,0);
+ const roofY=profile.roof+.06;
+ box(g,6.3,.12,1.95,lower,-.15,roofY,0);
  for(const x of [-1.5,0,1.35]){
-  const ac=box(g,1.0,.24,.72,mat(0xc6c8bd,.4,.45),x,3.34,0);
+  const ac=box(g,1.0,.24,.72,mat(0xc6c8bd,.4,.45),x,roofY+.18,0);
   ac.geometry=new THREE.BoxGeometry(.9,.22,.68);
-  for(let i=-2;i<=2;i++) box(g,.025,.015,.55,lower,x+i*.13,3.46,0);
+  for(let i=-2;i<=2;i++) box(g,.025,.015,.55,lower,x+i*.13,roofY+.30,0);
  }
- cylinder(g,.025,.025,.5,chrome,-2.9,3.42,.35,8);
+ cylinder(g,.025,.025,.5,chrome,-2.9,roofY+.36,.35,8);
  // Gold livery, luggage-bay seams and readable company branding on both sides.
  const brandCanvas=document.createElement('canvas');
  brandCanvas.width=1024;brandCanvas.height=128;
@@ -248,7 +264,7 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1}
  g.traverse(o=>{if(o.geometry&&o.geometry.type==='CylinderGeometry'&&o.geometry.parameters?.radiusTop===.49)g.userData.wheels.push(o);});
  return g;
 }
-const bus=createCoach({paint:0xb68d4c,accent:0xe5bd70,position:[1,.02,3.2],scale:1});
+const bus=createCoach({paint:0xb68d4c,accent:0xe5bd70,position:[1,.02,3.2],scale:1,model:'JETBUS 5 SHD'});
 bus.rotation.y=-.22;
 // Hybrid driving: direct control of the lead coach.
 const driveState={active:false,forward:false,reverse:false,brake:false,handbrake:false,steer:0,speed:0};
@@ -322,8 +338,12 @@ window.addEventListener('blur',()=>{
  joystickKnob.style.transform='translate(0px, 0px)';
 });
 // A second coach parked in the far bay adds scale and life to the terminal.
-const distantBus=createCoach({paint:0x263e39,accent:0xc7d7cb,position:[-12,.02,-7],scale:.67});
+const distantBus=createCoach({paint:0x263e39,accent:0xc7d7cb,position:[-12,.02,-7],scale:.67,model:'LEGACY SR3'});
 distantBus.rotation.y=Math.PI*.98;
+const avanteBus=createCoach({paint:0x9b3030,accent:0xf0d7b5,position:[12,.02,-12],scale:.55,model:'AVANTE H8'});
+avanteBus.rotation.y=Math.PI*.94;
+const doubleDeckerBus=createCoach({paint:0x233e55,accent:0x8bc4d6,position:[-18,.02,7],scale:.48,model:'DOUBLE DECKER'});
+doubleDeckerBus.rotation.y=.08;
 
 // Camera controls: mouse drag on desktop, one-finger orbit and pinch zoom on phones.
 const controls=new OrbitControls(camera,canvas);
