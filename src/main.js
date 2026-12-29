@@ -356,9 +356,38 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
    box(g,.025,.32,.014,seatPiping,x-.13,1.78,z+side*.071);
   }
  }
- // Driver cockpit and dashboard visible through the front glass.
- box(g,.85,.16,.88,lower,3.05,1.72,0);
- box(g,.48,.42,.42,mat(0x252d2c),3.15,1.94,0);
+ // Driver cockpit: sculpted dash, instrument binnacle, steering wheel and seat.
+ const dashMat=mat(0x202a28,.22,.48),dashTrim=mat(0x87938d,.48,.34);
+ box(g,.98,.17,1.92,dashMat,3.04,1.72,0);
+ box(g,.68,.22,.72,lower,3.22,1.88,0);
+ box(g,.46,.045,.54,dashTrim,3.23,2.015,0);
+ // Instrument display and three recessed gauge bezels face the driver.
+ const gaugeDark=mat(0x07110f,.12,.42),gaugeGlass=new THREE.MeshPhysicalMaterial({color:0x9bc0b2,emissive:0x315b4a,emissiveIntensity:.42,roughness:.18,metalness:.22});
+ box(g,.035,.20,.42,gaugeDark,3.49,1.91,-.36);
+ for(const z of [-.48,-.36,-.24]){
+  const gauge=new THREE.Mesh(new THREE.CircleGeometry(.043,18),gaugeGlass);
+  gauge.rotation.y=Math.PI/2;gauge.position.set(3.512,1.92,z);g.add(gauge);
+ }
+ // Steering column and thick three-spoke steering wheel.
+ const steeringColumn=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.36,12),chrome);
+ steeringColumn.rotation.z=Math.PI/2;steeringColumn.position.set(3.28,1.91,-.42);g.add(steeringColumn);
+ const steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.235,.035,10,32),rubber);
+ steeringWheel.rotation.y=Math.PI/2;steeringWheel.position.set(3.105,2.02,-.42);g.add(steeringWheel);
+ const wheelHub=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.065,16),chrome);
+ wheelHub.rotation.z=Math.PI/2;wheelHub.position.set(3.105,2.02,-.42);g.add(wheelHub);
+ for(const angle of [0,Math.PI*.67,Math.PI*1.33]){
+  const spoke=box(g,.035,.22,.035,chrome,3.105,2.02,-.42);
+  spoke.rotation.x=angle;
+ }
+ // Driver seat, headrest, armrests and floor-mounted gear selector.
+ box(g,.42,.58,.48,seatFabric,2.63,1.65,-.43);
+ box(g,.34,.18,.43,seatFabric,2.53,2.02,-.43);
+ box(g,.43,.12,.52,seatFabric,2.82,1.35,-.43);
+ for(const z of [-.72,-.14])box(g,.28,.055,.055,seatPiping,2.65,1.78,z);
+ const gearLever=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.34,10),chrome);
+ gearLever.position.set(2.96,1.43,-.08);gearLever.rotation.z=-.22;g.add(gearLever);
+ const gearKnob=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),rubber);
+ gearKnob.position.set(2.92,1.60,-.08);g.add(gearKnob);
  // Roof-mounted air-conditioning pods and service hatches.
  for(const x of [-1.65,.55]){
   box(g,1.35,.13,.72,mat(0x9ba39b,.45,.52),x,profile.roof+.08,0);
@@ -456,6 +485,14 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
   const mirrorGlass=new THREE.MeshPhysicalMaterial({color:0x9eb8bb,metalness:.72,roughness:.16,clearcoat:1,clearcoatRoughness:.06});
   roundedPanel(g,.275,.385,.075,mirrorGlass,3.57,3.00,side*1.615,'side',side);
   box(g,.055,.07,.23,mat(0xffa13a,.15,.28),3.57,2.78,side*1.635);
+  // Recessed luggage-bay doors with perimeter seals, hinge pins and flush pulls.
+  for(const bayX of [-2.25,-.92,.42,1.72]){
+   curvedSidePanel(g,1.12,.36,.055,windowGasket,bayX,1.20,side*1.116,side);
+   curvedSidePanel(g,1.045,.29,.045,luggageDoorMat,bayX,1.20,side*1.125,side);
+   box(g,.018,.22,.025,chrome,bayX+.49,1.20,side*1.145);
+   box(g,.025,.035,.025,chrome,bayX+.34,1.20,side*1.15);
+   for(const hingeY of [1.07,1.33])box(g,.035,.055,.025,chrome,bayX-.49,hingeY,side*1.145);
+  }
   // side marker lamps
   for(const x of [-2.8,0,2.7]) box(g,.11,.12,.045,lamp,x,.98,side*1.2);
  }
