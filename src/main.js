@@ -633,7 +633,6 @@ function createCoach({paint=0xb68d4c,accent=0xf0d18b,position=[1,.02,3],scale=1,
    const vane=box(g,.25,.018,.055,fanBladeMat,x+Math.cos(a)*.07,roofY+.335,Math.sin(a)*.07);
    vane.rotation.y=-a;
   }
-  box(g,.9,.025,.82,chrome,x,roofY+.325,0);
  }
  cylinder(g,.025,.025,.5,chrome,-2.9,roofY+.36,.35,8);
  // Gold livery, luggage-bay seams and readable company branding on both sides.
